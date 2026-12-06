@@ -55,6 +55,11 @@ export const DemoTrackSchema = z.object({
   overlapSec: z.number().min(4).max(10).default(6),
   reason: z.string().optional(),
   rulesApplied: z.array(z.string()).optional(),
+  viewCount: z.number().nonnegative().optional(),
+  likeCount: z.number().nonnegative().optional(),
+  commentCount: z.number().nonnegative().optional(),
+  qualityScore: z.number().min(0).max(100).optional(),
+  moodReview: z.string().max(240).optional(),
 });
 export type DemoTrack = z.infer<typeof DemoTrackSchema>;
 

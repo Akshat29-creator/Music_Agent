@@ -12,6 +12,17 @@ test("DJ Agent plans 30 tracks, handles dedication + Peak now, and preserves liv
 
   await expect(page.getByTestId("agent-stream-log")).toBeVisible();
 
+  // Auto-Cut badge adapts automatically without asking user to choose cut lengths
+  await expect(page.getByTestId("auto-cut-badge")).toContainText(/Auto-Cut/i);
+  await expect(page.getByTestId("yt-reviews-strip")).toBeVisible();
+
+  // Clicking Mood / Function immediately updates playlist, Auto-Cut policy, and URL
+  await page.getByTestId("console-mood-baraat").click();
+  await expect(page.getByTestId("auto-cut-badge")).toContainText(/Drop-Aligned/i, {
+    timeout: 10_000,
+  });
+  await expect(page).toHaveURL(/mood=baraat/);
+
   // Send live dedication command
   await page
     .getByTestId("dj-command-input")

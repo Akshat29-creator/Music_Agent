@@ -3,14 +3,23 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Terminal } from "lucide-react";
 import type { EngineSnapshot } from "@/lib/player/transition-engine";
+import type { TransitionType } from "@/lib/player/types";
 
 interface DevPanelProps {
   readonly snapshot: EngineSnapshot;
   readonly queueLength: number;
   readonly bpm: number;
+  readonly onOverrideTransition?: (type: TransitionType) => void;
+  readonly onToggleFullSong?: (enabled: boolean) => void;
 }
 
-export function DevPanel({ snapshot, queueLength, bpm }: DevPanelProps) {
+export function DevPanel({
+  snapshot,
+  queueLength,
+  bpm,
+  onOverrideTransition,
+  onToggleFullSong,
+}: DevPanelProps) {
   const [open, setOpen] = useState(false);
   const pulseMs = Math.round(60_000 / Math.max(40, bpm));
 
@@ -67,12 +76,40 @@ export function DevPanel({ snapshot, queueLength, bpm }: DevPanelProps) {
             <p>Playhead: {snapshot.liveTimeSec.toFixed(1)}s</p>
           </div>
           <div className="rounded-xl border border-white/8 bg-[#12121d] p-3">
-            <p className="text-[10px] uppercase text-[#8a8aa3]">Pointers</p>
+            <p className="text-[10px] uppercase text-[#8a8aa3]">Pointers &amp; Overrides</p>
             <p className="mt-1 text-[#f6f6fb]">
               idx: {snapshot.currentIndex} / cue:{" "}
               {snapshot.cueIndex ?? "none"}
             </p>
-            <p>fullSong: {String(snapshot.playFullSong)}</p>
+            <p>cut: {snapshot.cutMode} · full: {String(snapshot.playFullSong)}</p>
+            {onOverrideTransition && (
+              <div className="mt-2 flex flex-wrap gap-1">
+                {(["pro-blend", "drop-swap", "beat-cut", "dip"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => onOverrideTransition(t)}
+                    className={`rounded border px-1.5 py-0.5 text-[10px] ${
+                      snapshot.transitionType === t
+                        ? "border-[var(--accent-energy)] text-[var(--accent-energy)]"
+                        : "border-white/15 text-[#b8b8cc]"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            )}
+            {onToggleFullSong && (
+              <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 text-[10px] text-[#b8b8cc]">
+                <input
+                  type="checkbox"
+                  checked={snapshot.playFullSong}
+                  onChange={(e) => onToggleFullSong(e.target.checked)}
+                />
+                Play full song
+              </label>
+            )}
           </div>
         </div>
       )}

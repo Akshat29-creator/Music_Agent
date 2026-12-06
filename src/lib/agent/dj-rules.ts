@@ -1,4 +1,5 @@
 import type { CatalogTrack } from "@/lib/catalog/seed-importer";
+import { resolveAutoCutPolicy } from "@/lib/player/auto-cut";
 import type { PlannedTrack } from "./schemas";
 
 interface CamelotCoord {
@@ -106,6 +107,8 @@ export interface BuildRuleCompliantPlanOptions {
   readonly recentTrackIds?: readonly string[];
   readonly prompt: string;
   readonly peakNow?: boolean;
+  readonly moodId?: string;
+  readonly energyBand?: "chill" | "build" | "peak" | "bangers";
 }
 
 /**
@@ -241,6 +244,9 @@ export function buildRuleCompliantPlan(
         if (!rules.includes("BPM ±6%")) rules.push("BPM ±6%");
       }
 
+      // YouTube Music popularity & positive crowd-review quality bonus
+      score += ((cand.qualityScore ?? 65) - 60) * 0.18;
+
       if (score > bestScore) {
         bestScore = score;
         bestTrack = cand;
@@ -264,11 +270,19 @@ export function buildRuleCompliantPlan(
       sameLangRun = 1;
     }
 
-  const reasonParts: string[] = [];
+    const autoPolicy = resolveAutoCutPolicy({
+      moodId: opts.moodId,
+      energyBand: opts.energyBand,
+      trackEnergy: bestTrack.energy,
+    });
+
+    const reasonParts: string[] = [];
     if (opts.peakNow && i < 3) {
       reasonParts.push(`Peak ramp ${i + 1}/3 (${bestTrack.energy}/10 energy)`);
     } else if (directives.preferAuntySafe && bestTrack.tags.includes("aunty-safe")) {
       reasonParts.push("Family & aunty-safe crowd pleaser");
+    } else if (bestTrack.moodReview) {
+      reasonParts.push(bestTrack.moodReview);
     } else if (prevTrack && isCamelotCompatible(prevTrack.camelotKey, bestTrack.camelotKey)) {
       reasonParts.push(
         `${prevTrack.camelotKey}→${bestTrack.camelotKey} Harmonic · ${bestTrack.bpm} BPM`
@@ -279,19 +293,14 @@ export function buildRuleCompliantPlan(
       );
     }
 
-    const transitionStyle =
-      bestTrack.energy >= 9
-        ? "drop-swap"
-        : prevTrack && isBpmCompatible(prevTrack.bpm, bestTrack.bpm)
-          ? "pro-blend"
-          : "blend";
+    const transitionStyle = autoPolicy.transitionType;
 
     result.push({
       id: bestTrack.id,
       hookStart: bestTrack.hook.startSec,
       hookEnd: bestTrack.hook.endSec,
       transition: transitionStyle,
-      overlapSec: bestTrack.energy >= 8 ? 7 : 8,
+      overlapSec: autoPolicy.overlapSec,
       reason: reasonParts.join(" · "),
       rulesApplied: bestRules.slice(0, 3),
     });

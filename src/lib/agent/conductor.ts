@@ -5,6 +5,10 @@ import type { DemoTrack } from "@/lib/player/types";
 import { buildRuleCompliantPlan, extractCommandDirectives } from "./dj-rules";
 import { rankTracksByVibe } from "./embeddings";
 import {
+  balanceMultiLangTopPool,
+  isTrackSadOrMismatchedForMood,
+} from "./selector";
+import {
   AgentPlanSchema,
   type AgentPlan,
   type AgentRequest,
@@ -238,6 +242,15 @@ function filterTracksByModeAndMood(
     }
   }
 
+  // 5. Anti-clash mood protection: never leak sad heartbreak ballads into festive/party sets
+  const nonSad = pool.filter(
+    (t) => !isTrackSadOrMismatchedForMood(t, req.moodId ?? req.lane)
+  );
+  if (nonSad.length >= 8) {
+    pool = nonSad;
+    labels.push("mood-safe");
+  }
+
   return {
     filtered: pool.length > 0 ? pool : [...tracks],
     filterLabel: labels.join(" · ") || "catalog-wide",
@@ -257,8 +270,13 @@ export async function conductQuickOpeningSet(
   });
   const { filtered } = filterTracksByModeAndMood(allTracks, req, directives);
   const ranked = await rankTracksByVibe(req.prompt, filtered, {
-    timeoutMs: 1, // pure lexical instant sort for SSR
+    timeoutMs: 1, // pure lexical + YT Music quality instant sort for SSR
+    moodId: req.moodId ?? req.lane,
+    energyBand: req.energyBand,
+    era: req.era,
+    recentTrackIds: req.recentTrackIds,
   });
+  const balancedPool = balanceMultiLangTopPool(ranked, req.langs, 90);
 
   const effectiveCurve =
     req.energyBand === "bangers"
@@ -268,14 +286,16 @@ export async function conductQuickOpeningSet(
         : req.energyCurve;
 
   const planned = buildRuleCompliantPlan({
-    catalog: ranked,
-    candidateOrderIds: ranked.map((t) => t.id),
+    catalog: balancedPool,
+    candidateOrderIds: balancedPool.map((t) => t.id),
     targetCount: req.targetCount,
     energyCurve: effectiveCurve,
     excludeArtists: directives.excludeArtists,
     recentTrackIds: req.recentTrackIds,
     prompt: req.prompt,
     peakNow: req.peakNow,
+    moodId: req.moodId ?? req.lane,
+    energyBand: req.energyBand,
   });
 
   const byId = new Map(allTracks.map((t) => [t.id, t]));
@@ -327,13 +347,18 @@ export async function conductSetPlan(req: AgentRequest): Promise<ConductResult> 
   );
   steps.push(`mood_gate -> ${filtered.length} matching tracks (${filterLabel})`);
 
-  steps.push("embeddings -> ranking mood-matched shortlist by vibe");
+  steps.push("youtube-music & reviews -> scoring top crowd favorites for mood");
   const rankedTracks = await rankTracksByVibe(req.prompt, filtered, {
     timeoutMs: 900,
-    maxEmbedCandidates: 30,
+    maxEmbedCandidates: 28,
+    moodId: req.moodId ?? req.lane,
+    energyBand: req.energyBand,
+    era: req.era,
+    recentTrackIds: req.recentTrackIds,
   });
+  const balancedPool = balanceMultiLangTopPool(rankedTracks, req.langs, 90);
 
-  const shortlist = rankedTracks.slice(0, 18).map((t) => ({
+  const shortlist = balancedPool.slice(0, 18).map((t) => ({
     id: t.id,
     title: t.title,
     artist: t.artist,
@@ -343,7 +368,7 @@ export async function conductSetPlan(req: AgentRequest): Promise<ConductResult> 
   }));
 
   let providerUsed: "ollama" | "claude" | "deterministic" = "deterministic";
-  let llmCandidateIds: string[] = rankedTracks.map((t) => t.id);
+  let llmCandidateIds: string[] = balancedPool.map((t) => t.id);
   let setName = req.peakNow
     ? "Peak Hour Surge"
     : directives.preferAuntySafe
@@ -373,7 +398,7 @@ export async function conductSetPlan(req: AgentRequest): Promise<ConductResult> 
     "dj-rules -> enforcing Camelot ±1, BPM ±12%, max 2 same artist & energy curve"
   );
   const plannedTracks = buildRuleCompliantPlan({
-    catalog: rankedTracks,
+    catalog: balancedPool,
     candidateOrderIds: llmCandidateIds,
     targetCount: req.targetCount,
     energyCurve: effectiveCurve,
@@ -381,6 +406,8 @@ export async function conductSetPlan(req: AgentRequest): Promise<ConductResult> 
     recentTrackIds: [...req.lockedTrackIds, ...req.recentTrackIds],
     prompt: req.prompt,
     peakNow: req.peakNow,
+    moodId: req.moodId ?? req.lane,
+    energyBand: req.energyBand,
   });
 
   const plan = AgentPlanSchema.parse({

@@ -22,6 +22,7 @@ import {
 const LocalCatalogStoreSchema = z.object({
   tracks: z.array(CatalogTrackSchema),
   hooks: z.array(HookRecordSchema),
+  harvestedMtimeMs: z.number().optional(),
 });
 
 type LocalCatalogStore = z.infer<typeof LocalCatalogStoreSchema>;
@@ -71,14 +72,31 @@ function getSupabaseServerClient() {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
+async function readHarvestedMtimeMs(): Promise<number> {
+  try {
+    const stat = await fs.stat(HARVESTED_PATH);
+    return Math.round(stat.mtimeMs);
+  } catch {
+    return 0;
+  }
+}
+
 async function readLocalStore(): Promise<LocalCatalogStore> {
+  const harvestedMtimeMs = await readHarvestedMtimeMs();
   const harvested = await readHarvestedTracks();
   const minExpected = 24 + Math.min(harvested.length, 50);
 
+  let preservedHooks: HookRecord[] = [];
   try {
     const raw = await fs.readFile(LOCAL_STORE_PATH, "utf-8");
     const parsed = LocalCatalogStoreSchema.parse(JSON.parse(raw));
-    if (parsed.tracks.length >= minExpected) {
+    preservedHooks = parsed.hooks.filter(
+      (h) => h.source === "manual" || h.source === "telemetry" || h.source === "curated"
+    );
+    if (
+      parsed.tracks.length >= minExpected &&
+      (harvestedMtimeMs === 0 || parsed.harvestedMtimeMs === harvestedMtimeMs)
+    ) {
       return parsed;
     }
   } catch {
@@ -87,18 +105,39 @@ async function readLocalStore(): Promise<LocalCatalogStore> {
 
   const csvText = await fs.readFile(SEED_CSV_PATH, "utf-8");
   const seeded = parseSeedCsv(csvText);
-  const seenIds = new Set(seeded.tracks.map((t) => t.id));
-  const seenYt = new Set(seeded.tracks.map((t) => t.ytId));
+  const harvestedByYt = new Map(harvested.map((h) => [h.ytId, h]));
+  const combinedHooks = [...preservedHooks, ...seeded.hooks];
 
-  const combinedTracks: CatalogTrack[] = [...seeded.tracks];
-  for (const extra of [...EXTRA_PLAYLIST_TRACKS, ...harvested]) {
-    if (seenIds.has(extra.id) || seenYt.has(extra.ytId)) continue;
-    seenIds.add(extra.id);
-    seenYt.add(extra.ytId);
-    combinedTracks.push(extra);
+  const enrichSeedTrack = (track: CatalogTrack): CatalogTrack => {
+    const match = harvestedByYt.get(track.ytId);
+    if (!match) return track;
+    return {
+      ...track,
+      viewCount: match.viewCount ?? track.viewCount,
+      likeCount: match.likeCount ?? track.likeCount,
+      commentCount: match.commentCount ?? track.commentCount,
+      qualityScore: Math.max(track.qualityScore ?? 90, match.qualityScore ?? 0),
+      moodReview: match.moodReview ?? track.moodReview,
+      tags: Array.from(new Set([...track.tags, ...match.tags])),
+    };
+  };
+
+  const seenIds = new Set<string>();
+  const seenYt = new Set<string>();
+  const combinedTracks: CatalogTrack[] = [];
+
+  for (const t of [...seeded.tracks, ...EXTRA_PLAYLIST_TRACKS, ...harvested]) {
+    if (seenIds.has(t.id) || seenYt.has(t.ytId)) continue;
+    seenIds.add(t.id);
+    seenYt.add(t.ytId);
+    combinedTracks.push(enrichSeedTrack(t));
   }
 
-  const store = { tracks: combinedTracks, hooks: seeded.hooks };
+  const store: LocalCatalogStore = {
+    tracks: combinedTracks,
+    hooks: combinedHooks,
+    harvestedMtimeMs,
+  };
   await writeLocalStore(store);
   return store;
 }
@@ -182,7 +221,7 @@ export async function queryCatalog(
       if (!haystack.includes(query)) return false;
     }
     return true;
-  });
+  }).sort((a, b) => (b.qualityScore ?? 50) - (a.qualityScore ?? 50));
 }
 
 export async function importSeedCatalog(): Promise<{
@@ -219,7 +258,8 @@ export async function importSeedCatalog(): Promise<{
     };
   });
 
-  await writeLocalStore({ tracks: refreshedTracks, hooks: mergedHooks });
+  const harvestedMtimeMs = await readHarvestedMtimeMs();
+  await writeLocalStore({ tracks: refreshedTracks, hooks: mergedHooks, harvestedMtimeMs });
 
   // Sync to Supabase if configured (best-effort)
   let supabaseSynced = false;
@@ -243,6 +283,11 @@ export async function importSeedCatalog(): Promise<{
           embeddable: t.embeddable,
           version_label: t.versionLabel,
           duration_sec: t.durationSec,
+          view_count: t.viewCount ?? null,
+          like_count: t.likeCount ?? null,
+          comment_count: t.commentCount ?? null,
+          quality_score: t.qualityScore ?? 50,
+          mood_review: t.moodReview ?? null,
         })),
         { onConflict: "slug" }
       );

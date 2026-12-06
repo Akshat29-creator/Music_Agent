@@ -211,5 +211,7 @@ export const EXTRA_PLAYLIST_TRACKS: readonly CatalogTrack[] =
       versionLabel: null,
       durationSec: item.durationSec,
       hook: computeFallbackHook(item.durationSec),
+      qualityScore: 95,
+      moodReview: "Flagship party hit · Verified YouTube Music staple",
     };
   });

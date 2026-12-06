@@ -9,6 +9,7 @@ import {
   FastForward,
   Flame,
   Heart,
+  MessageSquareQuote,
   Pause,
   Play,
   Radio,
@@ -17,11 +18,13 @@ import {
 } from "lucide-react";
 import { getEnergyAccent } from "@/lib/design-tokens";
 import { triggerHaptic } from "@/lib/haptics";
+import { resolveAutoCutPolicy } from "@/lib/player/auto-cut";
 import { TransitionEngine } from "@/lib/player/transition-engine";
 import { YouTubeProvider } from "@/lib/player/youtube-provider";
 import { SpotifyProvider } from "@/lib/player/spotify-provider";
 import type { DemoTrack, TransitionType } from "@/lib/player/types";
-import type { CutMode } from "@/lib/transition-math";
+import { computeBarAlignedCutWindow, type CutMode } from "@/lib/transition-math";
+import type { TrackReviewsSummary } from "@/lib/youtube/data-api";
 import type { AgentPlan } from "@/lib/agent/schemas";
 import type { SavedSet } from "@/lib/db/sets-repo";
 import { saveLastSet } from "@/lib/reliability/session-storage";
@@ -92,15 +95,21 @@ export function DualDeckConsole({
   const [activeMood, setActiveMood] = useState<MoodTheme>(() =>
     resolveMoodTheme(moodId ?? lane)
   );
+  const [activeLane, setActiveLane] = useState<string>(lane);
+  const [activeVibe, setActiveVibe] = useState<string>(vibe);
   const [activeLangs, setActiveLangs] = useState<string[]>(() =>
     [...initialLangs]
   );
   const [energyBand, setEnergyBand] = useState<
     "chill" | "build" | "peak" | "bangers"
   >(() => initialEnergyBand ?? resolveMoodTheme(moodId ?? lane).energyBand);
-  const [selectedEra] = useState<"all" | "latest" | "retro" | "aunty-safe">(
-    initialEra
+  const [selectedEra, setSelectedEra] = useState<
+    "all" | "latest" | "retro" | "aunty-safe"
+  >(initialEra);
+  const [trackReviews, setTrackReviews] = useState<TrackReviewsSummary | null>(
+    null
   );
+  const requestSeqRef = useRef(0);
   const [aiStatusBanner, setAiStatusBanner] = useState<string>(() =>
     initialPlannedTracks
       ? `Queued ${initialPlannedTracks.length} ${resolveMoodTheme(moodId ?? lane).label} tracks`
@@ -173,9 +182,24 @@ export function DualDeckConsole({
   const cueTrack =
     snapshot.cueIndex !== null ? tracks[snapshot.cueIndex] ?? null : null;
 
+  const autoPolicy = resolveAutoCutPolicy({
+    moodId: activeMood.id,
+    lane: activeLane,
+    energyBand,
+    trackEnergy: liveTrack.energy,
+  });
+
   const targetEndSec = snapshot.playFullSong
     ? liveTrack.durationSec
-    : liveTrack.hook.endSec;
+    : snapshot.cutMode === "standard"
+      ? liveTrack.hook.endSec
+      : computeBarAlignedCutWindow({
+          hookStart: liveTrack.hook.startSec,
+          hookEnd: liveTrack.hook.endSec,
+          bpm: liveTrack.bpm,
+          cutMode: snapshot.cutMode,
+          durationSec: liveTrack.durationSec,
+        }).endSec;
   const effectiveOverlap =
     snapshot.transitionType === "beat-cut" ? 0 : snapshot.overlapSec;
   const triggerAtSec = Math.max(
@@ -186,6 +210,29 @@ export function DualDeckConsole({
     0,
     Math.ceil(triggerAtSec - Math.max(liveTrack.hook.startSec, snapshot.liveTimeSec))
   );
+
+  // Fetch YouTube Music engagement & listener reviews for the currently selected track + mood
+  useEffect(() => {
+    if (demoMode || !liveTrack.ytId) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void fetch(
+        `/api/youtube/reviews?ytId=${encodeURIComponent(liveTrack.ytId)}&mood=${encodeURIComponent(activeMood.id)}`
+      )
+        .then(async (res) => {
+          if (!res.ok) return null;
+          return (await res.json()) as TrackReviewsSummary;
+        })
+        .then((data) => {
+          if (!cancelled && data) setTrackReviews(data);
+        })
+        .catch(() => {});
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [activeMood.id, demoMode, liveTrack.ytId]);
 
   useEffect(() => {
     const accent = getEnergyAccent(liveTrack.energy);
@@ -222,8 +269,17 @@ export function DualDeckConsole({
     if (providerMode === "spotify") {
       engine.setTransitionType("dip");
     } else {
-      engine.setTransitionType(initialTransition);
-      engine.setCutMode(initialCutMode);
+      const bootTheme = resolveMoodTheme(moodId ?? lane);
+      const bootPolicy = resolveAutoCutPolicy({
+        moodId: bootTheme.id,
+        lane,
+        energyBand: initialEnergyBand ?? bootTheme.energyBand,
+      });
+      engine.setTransitionType(
+        demoMode ? initialTransition : bootPolicy.transitionType
+      );
+      engine.setCutMode(demoMode ? initialCutMode : bootPolicy.cutMode);
+      engine.setOverlapSec(bootPolicy.overlapSec);
     }
 
     providerRef.current = provider as unknown as YouTubeProvider;
@@ -249,15 +305,24 @@ export function DualDeckConsole({
       engineRef.current = null;
       providerRef.current = null;
     };
-  }, [initialCutMode, initialTransition, providerMode, setSnapshot]);
+  }, [
+    demoMode,
+    initialCutMode,
+    initialEnergyBand,
+    initialTransition,
+    lane,
+    moodId,
+    providerMode,
+    setSnapshot,
+  ]);
 
   // Save 6h resumable session, Wake Lock, Media Session, and track-change telemetry
   useEffect(() => {
     saveLastSet({
       slug: setSlug,
       setName,
-      vibe,
-      lane,
+      vibe: activeVibe,
+      lane: activeLane,
       currentIndex: snapshot.currentIndex,
       tracks,
     });
@@ -273,7 +338,8 @@ export function DualDeckConsole({
       onPrev: () => void engineRef.current?.previous(),
     });
   }, [
-    lane,
+    activeLane,
+    activeVibe,
     liveTrack,
     sendTelemetry,
     setName,
@@ -281,7 +347,6 @@ export function DualDeckConsole({
     snapshot.currentIndex,
     snapshot.status,
     tracks,
-    vibe,
   ]);
 
   useEffect(() => {
@@ -321,6 +386,33 @@ export function DualDeckConsole({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [liveTrack.id, sendTelemetry, snapshot.liveTimeSec, snapshot.status]);
 
+  const syncUrlParams = useCallback(
+    (next: {
+      vibe: string;
+      lane: string;
+      moodId: string;
+      langs: readonly string[];
+      era: "all" | "latest" | "retro" | "aunty-safe";
+      band: "chill" | "build" | "peak" | "bangers";
+      curve: readonly number[];
+    }) => {
+      if (typeof window === "undefined" || demoMode) return;
+      const params = new URLSearchParams({
+        vibe: next.vibe,
+        lane: next.lane,
+        mood: next.moodId,
+        era: next.era,
+        band: next.band,
+        curve: next.curve.join(","),
+      });
+      if (next.langs.length > 0) {
+        params.set("langs", next.langs.join(","));
+      }
+      window.history.replaceState(null, "", `/play?${params.toString()}`);
+    },
+    [demoMode]
+  );
+
   const runAgentRequest = useCallback(
     async (opts: {
       mode: "plan" | "replan" | "refill";
@@ -330,12 +422,15 @@ export function DualDeckConsole({
       langsOverride?: string[];
       moodOverride?: MoodTheme;
       energyBandOverride?: "chill" | "build" | "peak" | "bangers";
+      eraOverride?: "all" | "latest" | "retro" | "aunty-safe";
+      applyToPlaylistNow?: boolean;
       peakNow?: boolean;
     }) => {
+      const reqId = ++requestSeqRef.current;
       setAgentBusy(true);
       setStreamedSteps([]);
 
-      // Immediately adapt screen theme & energy band if prompt/preset implies a mood shift
+      // Resolve updated controls cleanly so prompt, lane, URL, and Auto-Cut policy stay in sync
       const lower = opts.prompt.toLowerCase();
       let nextBand = opts.energyBandOverride ?? energyBand;
       if (opts.peakNow || /more energy|peak|banger/i.test(lower)) {
@@ -346,16 +441,49 @@ export function DualDeckConsole({
         setEnergyBand("chill");
       }
 
-      if (opts.moodOverride) {
-        setActiveMood(opts.moodOverride);
-      } else if (/chill|sufi|dinner/i.test(lower)) {
-        setActiveMood(resolveMoodTheme("chill-dinner"));
-      } else if (/retro|aunt/i.test(lower)) {
-        setActiveMood(resolveMoodTheme("sangeet"));
-      } else if (/gym|workout/i.test(lower)) {
-        setActiveMood(resolveMoodTheme("gym"));
-      } else if (/garba|dandiya/i.test(lower)) {
-        setActiveMood(resolveMoodTheme("garba"));
+      let nextMood = opts.moodOverride ?? activeMood;
+      if (!opts.moodOverride) {
+        if (/chill|sufi|dinner/i.test(lower)) {
+          nextMood = resolveMoodTheme("chill-dinner");
+        } else if (/retro|aunt/i.test(lower)) {
+          nextMood = resolveMoodTheme("sangeet");
+        } else if (/gym|workout/i.test(lower)) {
+          nextMood = resolveMoodTheme("gym");
+        } else if (/garba|dandiya/i.test(lower)) {
+          nextMood = resolveMoodTheme("garba");
+        }
+      }
+      setActiveMood(nextMood);
+
+      const nextLane = opts.laneOverride ?? nextMood.lane ?? activeLane;
+      const nextLangs = opts.langsOverride ?? activeLangs;
+      const nextEra = opts.eraOverride ?? selectedEra;
+      const nextCurve = opts.curveOverride ?? energyCurve;
+
+      if (opts.applyToPlaylistNow) {
+        setActiveLane(nextLane);
+        setActiveVibe(opts.prompt);
+        syncUrlParams({
+          vibe: opts.prompt,
+          lane: nextLane,
+          moodId: nextMood.id,
+          langs: nextLangs,
+          era: nextEra,
+          band: nextBand,
+          curve: nextCurve,
+        });
+      }
+
+      const nextPolicy = resolveAutoCutPolicy({
+        moodId: nextMood.id,
+        lane: nextLane,
+        energyBand: nextBand,
+      });
+
+      if (engineRef.current && providerMode !== "spotify") {
+        engineRef.current.setCutMode(nextPolicy.cutMode);
+        engineRef.current.setTransitionType(nextPolicy.transitionType);
+        engineRef.current.setOverlapSec(nextPolicy.overlapSec);
       }
 
       try {
@@ -365,16 +493,16 @@ export function DualDeckConsole({
           body: JSON.stringify({
             mode: opts.mode,
             prompt: opts.prompt,
-            lane: opts.laneOverride ?? activeMood.lane ?? lane,
-            langs: opts.langsOverride ?? activeLangs,
-            moodId: (opts.moodOverride ?? activeMood).id,
-            era: selectedEra,
+            lane: nextLane,
+            langs: nextLangs,
+            moodId: nextMood.id,
+            era: nextEra,
             energyBand: nextBand,
-            energyCurve: opts.curveOverride ?? energyCurve,
+            energyCurve: nextCurve,
             targetCount: opts.mode === "refill" ? 15 : 30,
-            lockedTrackIds: tracks
-              .slice(snapshot.currentIndex, snapshot.currentIndex + 2)
-              .map((t) => t.id),
+            lockedTrackIds: opts.applyToPlaylistNow
+              ? tracks.slice(snapshot.currentIndex, snapshot.currentIndex + 1).map((t) => t.id)
+              : tracks.slice(snapshot.currentIndex, snapshot.currentIndex + 2).map((t) => t.id),
             recentTrackIds: tracks.slice(-10).map((t) => t.id),
             excludeArtists: excludedArtists,
             peakNow: Boolean(opts.peakNow),
@@ -394,7 +522,7 @@ export function DualDeckConsole({
           buffer = lines.pop() ?? "";
 
           for (const line of lines) {
-            if (!line.trim()) continue;
+            if (!line.trim() || reqId !== requestSeqRef.current) continue;
             const msg = JSON.parse(line) as
               | { type: "step"; text: string }
               | { type: "plan"; plan: AgentPlan; tracks: DemoTrack[] };
@@ -408,10 +536,22 @@ export function DualDeckConsole({
                 dedication: msg.plan.dedication ?? undefined,
               });
 
-              if (opts.mode === "plan" && snapshot.status === "idle") {
+              if (opts.applyToPlaylistNow) {
+                const updated =
+                  engineRef.current && engineRef.current.getQueue().length > 0
+                    ? engineRef.current.replaceUpcomingAndRecue(msg.tracks, nextPolicy)
+                    : msg.tracks;
+                setTracks(updated);
+                const isLive = snapshot.status === "playing" || snapshot.status === "ad_holding";
+                setAiStatusBanner(
+                  isLive
+                    ? `Playlist & Deck B switched to ${nextMood.label} (${nextLangs.join(", ") || "All"}): "${msg.tracks[0]?.title}" cued next`
+                    : `Playlist updated (${msg.tracks.length} ${nextMood.label} hits)`
+                );
+              } else if (opts.mode === "plan" && snapshot.status === "idle") {
                 setTracks(msg.tracks);
                 setAiStatusBanner(
-                  `AI Conductor queued ${msg.tracks.length} ${activeMood.label} tracks`
+                  `AI Conductor queued ${msg.tracks.length} ${nextMood.label} tracks`
                 );
               } else if (opts.mode === "refill") {
                 const updated =
@@ -438,22 +578,26 @@ export function DualDeckConsole({
           }
         }
       } finally {
-        setAgentBusy(false);
+        if (reqId === requestSeqRef.current) {
+          setAgentBusy(false);
+        }
       }
     },
     [
+      activeLane,
       activeLangs,
       activeMood,
       energyBand,
       energyCurve,
       excludedArtists,
-      lane,
+      providerMode,
       selectedEra,
       setMeta,
       setTracks,
       snapshot.cueIndex,
       snapshot.currentIndex,
       snapshot.status,
+      syncUrlParams,
       tracks,
     ]
   );
@@ -521,8 +665,8 @@ export function DualDeckConsole({
         body: JSON.stringify({
           slug: setSlug,
           name: setName,
-          lane,
-          vibe,
+          lane: activeLane,
+          vibe: activeVibe,
           tracks,
           energyCurve,
           currentIndex: snapshot.currentIndex,
@@ -533,15 +677,15 @@ export function DualDeckConsole({
     }, 350);
     return () => clearTimeout(timer);
   }, [
+    activeLane,
+    activeVibe,
     dedication,
     energyCurve,
     fireCount,
-    lane,
     setName,
     setSlug,
     snapshot.currentIndex,
     tracks,
-    vibe,
   ]);
 
   // Endless refill: keep queue ~30 tracks ahead whenever remaining < 15
@@ -552,18 +696,18 @@ export function DualDeckConsole({
       refillingRef.current = true;
       void runAgentRequest({
         mode: "refill",
-        prompt: `${vibe} (seamless endless refill)`,
+        prompt: `${activeVibe} (seamless endless refill)`,
       }).finally(() => {
         refillingRef.current = false;
       });
     }
   }, [
+    activeVibe,
     demoMode,
     runAgentRequest,
     snapshot.currentIndex,
     snapshot.status,
     tracks.length,
-    vibe,
   ]);
 
   const handleStartOrToggle = async () => {
@@ -667,7 +811,7 @@ export function DualDeckConsole({
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#b8b8cc]">
-              Lane: {lane} · {setName}
+              Lane: {activeLane} · {setName}
             </p>
             <h1 className="mt-1 font-display text-2xl font-bold text-[#f6f6fb] sm:text-4xl">
               {liveTrack.title}
@@ -686,7 +830,7 @@ export function DualDeckConsole({
               </div>
             )}
             <p className="mt-2 max-w-2xl text-xs text-[#8a8aa3]">
-              Vibe: {vibe}
+              Vibe: {activeVibe}
             </p>
           </div>
 
@@ -717,7 +861,38 @@ export function DualDeckConsole({
           </div>
         </div>
 
-        {/* NAUX-style Mood & Language Switcher Strip (morphs screen + AI queue) */}
+        {/* Live YouTube Music & Crowd Review Strip for Selected Song + Mood */}
+        {(trackReviews || liveTrack.moodReview) && (
+          <div
+            data-testid="yt-reviews-strip"
+            className="mt-4 rounded-2xl border border-white/10 bg-black/30 px-4 py-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--accent-energy)]">
+                <MessageSquareQuote className="h-3.5 w-3.5" />
+                YouTube Music &amp; Reviews ({activeMood.label})
+              </span>
+              <span className="font-mono text-[11px] text-[#d4d4e4]">
+                {trackReviews?.moodVerdict ?? liveTrack.moodReview}
+              </span>
+            </div>
+            {trackReviews && trackReviews.comments.length > 0 && (
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {trackReviews.comments.map((c, idx) => (
+                  <p
+                    key={`${c.author}-${idx}`}
+                    className="truncate rounded-xl border border-white/8 bg-white/5 px-3 py-1.5 text-xs text-[#b8b8cc]"
+                  >
+                    <span className="font-semibold text-[#f6f6fb]">{c.author}:</span>{" "}
+                    &ldquo;{c.text}&rdquo;
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* NAUX-style Mood, Language, Era & Room Energy Switcher Strip (syncs playlist & Auto-Cut immediately) */}
         <div className="mt-4 space-y-2.5 border-y border-white/10 py-3.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-mono text-[10px] uppercase tracking-widest text-[#8a8aa3]">
@@ -727,19 +902,22 @@ export function DualDeckConsole({
               <button
                 key={m.id}
                 type="button"
-                disabled={agentBusy}
                 data-testid={`console-mood-${m.id}`}
                 onClick={() => {
+                  const composedPrompt = `${m.prompt} · Era: ${selectedEra} · Energy: ${m.energyBand}`;
                   setActiveMood(m);
+                  setActiveLane(m.lane);
+                  setActiveVibe(composedPrompt);
                   setEnergyBand(m.energyBand);
                   setEnergyCurve([...m.defaultCurve]);
                   void runAgentRequest({
                     mode: snapshot.status === "idle" ? "plan" : "replan",
-                    prompt: m.prompt,
+                    prompt: composedPrompt,
                     laneOverride: m.lane,
                     moodOverride: m,
                     energyBandOverride: m.energyBand,
                     curveOverride: [...m.defaultCurve],
+                    applyToPlaylistNow: true,
                   });
                 }}
                 className={`rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold uppercase transition-colors ${
@@ -768,16 +946,18 @@ export function DualDeckConsole({
                 <button
                   key={l.id}
                   type="button"
-                  disabled={agentBusy}
                   onClick={() => {
                     const next = selected
                       ? activeLangs.filter((x) => x !== l.id)
                       : [...activeLangs, l.id];
-                    setActiveLangs(next);
+                    const nextLangList = next.length > 0 ? next : [l.id];
+                    setActiveLangs(nextLangList);
+                    const composedPrompt = `${activeMood.prompt} · Languages: ${nextLangList.join(", ")}`;
                     void runAgentRequest({
                       mode: snapshot.status === "idle" ? "plan" : "replan",
-                      prompt: `${activeMood.prompt} (${next.join(", ") || "all languages"})`,
-                      langsOverride: next,
+                      prompt: composedPrompt,
+                      langsOverride: nextLangList,
+                      applyToPlaylistNow: true,
                     });
                   }}
                   className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${
@@ -797,47 +977,83 @@ export function DualDeckConsole({
               Room Energy:
             </span>
             {[
-              { id: "chill" as const, label: "Warming Up", curve: [3, 4, 5, 5, 6, 6, 5, 4], prompt: "Warming up mellow groove, chill energy" },
-              { id: "peak" as const, label: "Peak", curve: [6, 7, 8, 9, 10, 10, 9, 8], prompt: "Peak dance floor energy, crowd hits" },
-              { id: "bangers" as const, label: "Only Bangers", curve: [9, 9, 10, 10, 10, 9, 10, 10], prompt: "Only bangers, high BPM party drops" },
+              { id: "chill" as const, label: "Warming Up", curve: [3, 4, 5, 5, 6, 6, 5, 4] },
+              { id: "peak" as const, label: "Peak", curve: [6, 7, 8, 9, 10, 10, 9, 8] },
+              { id: "bangers" as const, label: "Only Bangers", curve: [9, 9, 10, 10, 10, 9, 10, 10] },
             ].map((preset) => (
               <button
                 key={preset.label}
                 type="button"
-                disabled={agentBusy}
                 onClick={() => {
                   setEnergyBand(preset.id);
                   setEnergyCurve(preset.curve);
+                  const composedPrompt = `${activeMood.prompt} · Energy: ${preset.label}`;
                   void runAgentRequest({
                     mode: snapshot.status === "idle" ? "plan" : "replan",
-                    prompt: preset.prompt,
+                    prompt: composedPrompt,
                     energyBandOverride: preset.id,
                     curveOverride: preset.curve,
+                    applyToPlaylistNow: true,
                   });
                 }}
                 className={`rounded-full border px-3 py-1 font-mono text-[11px] ${
                   energyBand === preset.id
                     ? "border-[var(--accent-energy)] bg-[var(--accent-energy)]/20 font-bold text-[#f6f6fb]"
                     : "border-white/10 bg-white/5 text-[#b8b8cc] hover:border-[var(--accent-energy)] hover:text-[#f6f6fb]"
-                } disabled:opacity-40`}
+                }`}
               >
                 {preset.label}
               </button>
             ))}
+
+            <span className="ml-2 font-mono text-[10px] uppercase tracking-widest text-[#8a8aa3]">
+              Era:
+            </span>
+            {(
+              [
+                { id: "all", label: "All Eras" },
+                { id: "latest", label: "Latest" },
+                { id: "retro", label: "90s Retro" },
+                { id: "aunty-safe", label: "Aunty-Safe" },
+              ] as const
+            ).map((eraOpt) => (
+              <button
+                key={eraOpt.id}
+                type="button"
+                onClick={() => {
+                  setSelectedEra(eraOpt.id);
+                  const composedPrompt = `${activeMood.prompt} · Crowd: ${eraOpt.label}`;
+                  void runAgentRequest({
+                    mode: snapshot.status === "idle" ? "plan" : "replan",
+                    prompt: composedPrompt,
+                    eraOverride: eraOpt.id,
+                    applyToPlaylistNow: true,
+                  });
+                }}
+                className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${
+                  selectedEra === eraOpt.id
+                    ? "border-[var(--accent-energy)] bg-[var(--accent-energy)]/20 font-bold text-[#f6f6fb]"
+                    : "border-white/10 bg-black/25 text-[#b8b8cc]"
+                }`}
+              >
+                {eraOpt.label}
+              </button>
+            ))}
+
             <button
               type="button"
               disabled={harvesting || agentBusy}
               onClick={async () => {
                 setHarvesting(true);
-                setHarvestNote("Pulling YouTube tracks...");
+                setHarvestNote("Pulling top YouTube Music tracks...");
                 try {
                   const res = await fetch("/api/catalog/harvest", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                      query: vibe,
-                      lang: activeLangs[0] || lane.split(":")[0] || "hindi",
-                      mood: lane.split(":")[1] || "party",
+                      query: activeVibe,
+                      lang: activeLangs[0] || activeLane.split(":")[0] || "hindi",
+                      mood: activeMood.id || activeLane.split(":")[1] || "party",
                       maxResults: 20,
                     }),
                   });
@@ -847,11 +1063,12 @@ export function DualDeckConsole({
                       totalCount?: number;
                     };
                     setHarvestNote(
-                      `+${data.addedCount} songs harvested (${data.totalCount ?? "1380+"} total)`
+                      `+${data.addedCount} songs harvested (${data.totalCount ?? "1200+"} total)`
                     );
                     await runAgentRequest({
                       mode: snapshot.status === "idle" ? "plan" : "replan",
-                      prompt: vibe,
+                      prompt: activeVibe,
+                      applyToPlaylistNow: true,
                     });
                   }
                 } finally {
@@ -860,7 +1077,7 @@ export function DualDeckConsole({
               }}
               className="ml-auto rounded-full border border-[var(--accent-energy)]/40 bg-[var(--accent-energy)]/10 px-3 py-1 font-mono text-[11px] font-semibold text-[#f6f6fb] hover:bg-[var(--accent-energy)]/20 disabled:opacity-40"
             >
-              {harvesting ? "Harvesting..." : "+ Pull More Vibe Songs"}
+              {harvesting ? "Pulling YT Music..." : "+ Pull More Vibe Songs"}
             </button>
             {harvestNote && (
               <span className="font-mono text-[11px] text-[var(--accent-energy)]">
@@ -870,12 +1087,25 @@ export function DualDeckConsole({
           </div>
 
           {aiStatusBanner && (
-            <p
-              data-testid="ai-status-banner"
-              className="font-mono text-[11px] text-[var(--accent-energy)]"
-            >
-              ✓ {aiStatusBanner}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p
+                data-testid="ai-status-banner"
+                className="font-mono text-[11px] text-[var(--accent-energy)]"
+              >
+                ✓ {aiStatusBanner}
+              </p>
+              {(snapshot.status === "playing" || snapshot.status === "ad_holding") &&
+                snapshot.cueReady &&
+                cueTrack && (
+                  <button
+                    type="button"
+                    onClick={() => void engineRef.current?.blendNow()}
+                    className="rounded-full border border-[var(--accent-energy)]/40 bg-[var(--accent-energy)]/15 px-3 py-0.5 font-mono text-[10px] font-bold text-[#f6f6fb] hover:bg-[var(--accent-energy)]/25"
+                  >
+                    Blend to {cueTrack.title} now →
+                  </button>
+                )}
+            </div>
           )}
         </div>
 
@@ -971,7 +1201,7 @@ export function DualDeckConsole({
           })}
         </div>
 
-        {/* Pro DJ Crossfader & Bar-Aligned Cutter Strip */}
+        {/* Pro DJ Crossfader & Automatic Mood-Matched Cut Strip */}
         <div className="mt-5 grid gap-4 rounded-2xl border border-white/10 bg-[#0b0b12] p-4 sm:grid-cols-2 sm:items-center">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between font-mono text-[11px] text-[#b8b8cc]">
@@ -997,35 +1227,23 @@ export function DualDeckConsole({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-1.5">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-[#8a8aa3]">
-              Cutter:
-            </span>
-            {(
-              [
-                { id: "tight", label: "Tight 24s" },
-                { id: "club", label: "Club 32s" },
-                { id: "standard", label: "Hook 45s" },
-                { id: "full", label: "Full" },
-              ] as readonly { id: CutMode; label: string }[]
-            ).map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => engineRef.current?.setCutMode(c.id)}
-                className={`rounded-full border px-2.5 py-1 font-mono text-[11px] ${
-                  snapshot.cutMode === c.id
-                    ? "border-[var(--accent-energy)] bg-[var(--accent-energy)]/20 font-bold text-[#f6f6fb]"
-                    : "border-white/10 bg-white/5 text-[#b8b8cc]"
-                }`}
-              >
-                {c.label}
-              </button>
-            ))}
+          <div
+            data-testid="auto-cut-badge"
+            className="flex items-center justify-end gap-2 text-right"
+          >
+            <div className="rounded-2xl border border-[var(--accent-energy)]/30 bg-[var(--accent-energy)]/10 px-3.5 py-2">
+              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#f6f6fb]">
+                <Sliders className="h-3.5 w-3.5 text-[var(--accent-energy)]" />
+                {autoPolicy.badgeText}
+              </p>
+              <p className="font-mono text-[10px] text-[#b8b8cc]">
+                {autoPolicy.reason}
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Transport & Transition Controls */}
+        {/* Transport Controls (Auto-Cut & Auto-Blend active) */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
           <div className="flex flex-wrap items-center gap-2.5">
             <button
@@ -1094,64 +1312,13 @@ export function DualDeckConsole({
               disabled={!providerReady || snapshot.status === "idle" || !snapshot.cueReady}
               className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-energy)]/50 bg-[var(--accent-energy)]/15 px-3.5 py-2 font-mono text-xs font-semibold text-[#f6f6fb] transition-transform duration-150 hover:scale-[1.03] disabled:opacity-40"
             >
-              8s Pro Blend Now
+              {snapshot.overlapSec}s Pro Blend Now
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#b8b8cc]">
-              <input
-                type="checkbox"
-                checked={snapshot.playFullSong}
-                onChange={(e) =>
-                  engineRef.current?.setPlayFullSong(e.target.checked)
-                }
-                className="accent-[var(--accent-energy)]"
-              />
-              Play full song
-            </label>
-
-            <div className="flex flex-wrap items-center gap-1 rounded-full border border-white/10 bg-[#161624] p-1">
-              {(
-                [
-                  "pro-blend",
-                  "blend",
-                  "drop-swap",
-                  "dip",
-                  "beat-cut",
-                ] as readonly TransitionType[]
-              ).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => engineRef.current?.setTransitionType(mode)}
-                  className={`rounded-full px-3 py-1 font-mono text-xs transition-colors ${
-                    snapshot.transitionType === mode
-                      ? "bg-[var(--accent-energy)] font-bold text-[#07070b]"
-                      : "text-[#b8b8cc] hover:text-[#f6f6fb]"
-                  }`}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
-
-            <label className="flex items-center gap-2 font-mono text-xs text-[#b8b8cc]">
-              <Sliders className="h-3.5 w-3.5" />
-              <span>{snapshot.overlapSec}s</span>
-              <input
-                type="range"
-                min={4}
-                max={10}
-                value={snapshot.overlapSec}
-                onChange={(e) =>
-                  engineRef.current?.setOverlapSec(Number(e.target.value))
-                }
-                aria-label="Crossfade overlap seconds"
-                className="w-20 accent-[var(--accent-energy)]"
-              />
-            </label>
-          </div>
+          <p className="font-mono text-[11px] text-[#8a8aa3]">
+            Auto-Cut active · Mode: {activeMood.label} · {snapshot.transitionType} ({snapshot.overlapSec}s)
+          </p>
         </div>
       </section>
 
@@ -1246,7 +1413,7 @@ export function DualDeckConsole({
 
       <CrowdHostPanel
         setSlug={setSlug}
-        lane={lane}
+        lane={activeLane}
         onOpenRecap={() => setRecapOpen(true)}
         onApproveRequest={async (req) => {
           const res = await fetch(
@@ -1290,13 +1457,15 @@ export function DualDeckConsole({
         snapshot={snapshot}
         queueLength={tracks.length}
         bpm={liveTrack.bpm}
+        onOverrideTransition={(type) => engineRef.current?.setTransitionType(type)}
+        onToggleFullSong={(enabled) => engineRef.current?.setPlayFullSong(enabled)}
       />
 
       <RecapCardModal
         open={recapOpen}
         onClose={() => setRecapOpen(false)}
         setName={setName}
-        lane={lane}
+        lane={activeLane}
         tracks={tracks}
         playedCount={snapshot.currentIndex + 1}
         fireCount={fireCount}

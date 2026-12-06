@@ -150,7 +150,8 @@ test.describe("Dual-deck YouTube engine", () => {
       /Embed fallback succeeded for High Rated Gabru/i
     );
 
-    // Switch to beat-cut for instant deterministic skip transition, then skip to Track 2
+    // Open Dev Diagnostics to select beat-cut for deterministic fast skip transition, then skip to Track 2
+    await page.getByTestId("dev-panel-toggle").click();
     await page.getByRole("button", { name: "beat-cut" }).click();
     await page.getByTestId("skip-btn").click();
 

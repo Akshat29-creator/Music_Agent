@@ -333,6 +333,77 @@ export class TransitionEngine {
     return [...this.queue];
   }
 
+  /**
+   * Explicit mood/language/energy change: replaces all upcoming tracks right after
+   * LIVE (replacing the cued track too), applies the mood's auto-cut policy,
+   * and immediately re-cues Deck B with the new top track.
+   */
+  replaceUpcomingAndRecue(
+    newTracks: readonly DemoTrack[],
+    policy?: {
+      cutMode: CutMode;
+      transitionType: TransitionType;
+      overlapSec: number;
+    }
+  ): DemoTrack[] {
+    if (policy) {
+      this.cutMode = policy.cutMode;
+      this.playFullSong = policy.cutMode === "full";
+      this.transitionType = policy.transitionType;
+      this.overlapSec = Math.min(10, Math.max(4, Math.round(policy.overlapSec)));
+    }
+
+    if (newTracks.length === 0) {
+      this.emitSnapshot();
+      return [...this.queue];
+    }
+
+    if (
+      this.queue.length === 0 ||
+      this.status === "idle" ||
+      this.status === "error" ||
+      this.status === "paused"
+    ) {
+      if (this.status === "paused") {
+        this.clearAsyncTimers();
+        void this.provider.stop(this.liveDeck);
+        void this.provider.stop(this.cueDeck);
+        this.status = "idle";
+        this.statusMessage = "Updated playlist to match your mood";
+      }
+      this.queue = [...newTracks];
+      this.currentIndex = 0;
+      this.cueIndex = null;
+      this.cueReady = false;
+      this.emitSnapshot();
+      return [...this.queue];
+    }
+
+    if (this.status === "blending") {
+      return this.updateTail(newTracks);
+    }
+
+    const live = this.queue[this.currentIndex];
+    const filteredUpcoming = live
+      ? newTracks.filter((t) => t.id !== live.id)
+      : [...newTracks];
+    const nextQueue = live
+      ? [live, ...(filteredUpcoming.length > 0 ? filteredUpcoming : newTracks)]
+      : [...newTracks];
+
+    this.scheduler.cancel();
+    this.queue = nextQueue;
+    this.currentIndex = 0;
+    this.cueIndex = null;
+    this.cueReady = false;
+    this.log(`Applied mood change: ${nextQueue.length} tracks updated; re-cueing next deck`);
+    this.emitSnapshot();
+
+    this.scheduleCurrentTrackTransition();
+    void this.preCueNextTrack();
+    return [...this.queue];
+  }
+
   appendTracks(moreTracks: readonly DemoTrack[]): DemoTrack[] {
     this.queue = [...this.queue, ...moreTracks];
     this.log(`Auto-refilled +${moreTracks.length} tracks`);

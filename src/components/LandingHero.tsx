@@ -24,8 +24,7 @@ import {
   SHAADI_FUNCTIONS,
   type MoodTheme,
 } from "@/lib/themes/mood-themes";
-import type { TransitionType } from "@/lib/player/types";
-import type { CutMode } from "@/lib/transition-math";
+import { resolveAutoCutPolicy } from "@/lib/player/auto-cut";
 import { AmbientMoodBackdrop } from "@/components/AmbientMoodBackdrop";
 
 interface LandingHeroProps {
@@ -85,9 +84,11 @@ export function LandingHero({ catalogStats }: LandingHeroProps) {
   const [selectedTrajectory, setSelectedTrajectory] = useState<
     (typeof TRAJECTORY_OPTIONS)[number]
   >(TRAJECTORY_OPTIONS[0]!);
-  const [selectedTransition, setSelectedTransition] =
-    useState<TransitionType>("pro-blend");
-  const [selectedCut, setSelectedCut] = useState<CutMode>("club");
+  const autoPolicy = resolveAutoCutPolicy({
+    moodId: activeTheme.id,
+    lane: activeTheme.lane,
+    energyBand: selectedTrajectory.energyBand,
+  });
   const [vibeText, setVibeText] = useState(
     "Sangeet night, family + friends, high-energy Bollywood dance & Punjabi wedding hits"
   );
@@ -129,8 +130,8 @@ export function LandingHero({ catalogStats }: LandingHeroProps) {
       era: selectedEra,
       band: selectedTrajectory.energyBand,
       curve: selectedTrajectory.curve.join(","),
-      transition: selectedTransition,
-      cut: selectedCut,
+      transition: autoPolicy.transitionType,
+      cut: autoPolicy.cutMode,
     });
     router.push(`/play?${params.toString()}`);
   };
@@ -547,72 +548,24 @@ export function LandingHero({ catalogStats }: LandingHeroProps) {
                 </div>
               </div>
 
-              {/* DJ Transition & Cut Pacing */}
-              <div className="mt-6 grid gap-4 rounded-2xl border border-white/15 bg-black/40 p-5 sm:grid-cols-2">
-                <div>
-                  <p className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-[#d4d4e4]">
-                    <Sliders className="h-3.5 w-3.5" />
-                    3. Mixing Style
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {(
-                      [
-                        { id: "pro-blend", label: "Pro Blend (8s)" },
-                        { id: "drop-swap", label: "Drop Swap (4s)" },
-                        { id: "beat-cut", label: "Beat-Cut (Bar)" },
-                      ] as readonly { id: TransitionType; label: string }[]
-                    ).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setSelectedTransition(m.id)}
-                        className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-bold ${
-                          selectedTransition === m.id
-                            ? "border-transparent text-[#07070b]"
-                            : "border-white/15 bg-white/5 text-[#d4d4e4]"
-                        }`}
-                        style={
-                          selectedTransition === m.id
-                            ? { backgroundColor: activeTheme.accent }
-                            : undefined
-                        }
-                      >
-                        {m.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-widest text-[#d4d4e4]">
-                    4. Song Hook Cut Length
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {(
-                      [
-                        { id: "tight", label: "Tight Drops (24s)" },
-                        { id: "club", label: "Club Phrases (32s)" },
-                        { id: "standard", label: "Full Hooks (45s)" },
-                      ] as readonly { id: CutMode; label: string }[]
-                    ).map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => setSelectedCut(c.id)}
-                        className={`rounded-full border px-3.5 py-1.5 font-mono text-xs font-bold ${
-                          selectedCut === c.id
-                            ? "border-transparent text-[#07070b]"
-                            : "border-white/15 bg-white/5 text-[#d4d4e4]"
-                        }`}
-                        style={
-                          selectedCut === c.id
-                            ? { backgroundColor: activeTheme.accent }
-                            : undefined
-                        }
-                      >
-                        {c.label}
-                      </button>
-                    ))}
+              {/* Automatic DJ Cut & Blend Intelligence (no manual prompts needed) */}
+              <div
+                data-testid="auto-cut-summary-card"
+                className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/40 p-4"
+              >
+                <div className="flex items-start gap-3">
+                  <Sliders
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    style={{ color: activeTheme.accent }}
+                  />
+                  <div>
+                    <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#f6f6fb]">
+                      {autoPolicy.badgeText}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#b8b8cc]">
+                      {autoPolicy.reason} · Cuts &amp; crossfades automatically match{" "}
+                      {activeTheme.label} &amp; YouTube Music peaks.
+                    </p>
                   </div>
                 </div>
               </div>

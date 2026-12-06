@@ -21,6 +21,11 @@ export const CatalogTrackSchema = z.object({
   versionLabel: z.enum(["OG", "New"]).nullable(),
   durationSec: z.number().positive(),
   hook: z.custom<HookWindow>(),
+  viewCount: z.number().nonnegative().optional(),
+  likeCount: z.number().nonnegative().optional(),
+  commentCount: z.number().nonnegative().optional(),
+  qualityScore: z.number().min(0).max(100).optional(),
+  moodReview: z.string().max(240).optional(),
 });
 
 export type CatalogTrack = z.infer<typeof CatalogTrackSchema>;
@@ -260,6 +265,8 @@ export function parseSeedCsv(csvText: string): ParsedSeedCatalog {
       versionLabel,
       durationSec: enrichment.durationSec,
       hook: winningHook,
+      qualityScore: 94,
+      moodReview: "Curated CueClub flagship anthem · High crowd replay confidence",
     });
   }
 

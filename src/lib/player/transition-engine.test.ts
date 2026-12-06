@@ -310,4 +310,38 @@ describe("TransitionEngine", () => {
     expect(engine.getSnapshot().currentIndex).toBe(1);
     engine.destroy();
   });
+
+  it("re-cues Deck B and swaps upcoming queue on replaceUpcomingAndRecue while playing", async () => {
+    const provider = new FakePlayerProvider();
+    const scheduler = new FakeScheduler();
+    const engine = new TransitionEngine({ provider, scheduler });
+
+    const initial = makeTracks();
+    await engine.startSet(initial, 0);
+    await vi.waitFor(() => {
+      expect(engine.getSnapshot().cueReady).toBe(true);
+    });
+
+    const newMoodTrack = {
+      ...initial[2]!,
+      id: "new-mood-1",
+      title: "New Mood Opening Track",
+      ytId: "vid-new-mood",
+    };
+    const updated = engine.replaceUpcomingAndRecue([newMoodTrack], {
+      cutMode: "tight",
+      transitionType: "drop-swap",
+      overlapSec: 6,
+    });
+
+    expect(updated[0]!.id).toBe(initial[0]!.id);
+    expect(updated[1]!.id).toBe("new-mood-1");
+    expect(engine.getSnapshot().cutMode).toBe("tight");
+    expect(engine.getSnapshot().transitionType).toBe("drop-swap");
+    await vi.waitFor(() => {
+      expect(provider.cueCalls.some((c) => c.videoId === "vid-new-mood")).toBe(true);
+    });
+
+    engine.destroy();
+  });
 });

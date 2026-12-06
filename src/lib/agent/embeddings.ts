@@ -1,4 +1,5 @@
 import type { CatalogTrack } from "@/lib/catalog/seed-importer";
+import { scoreTrackForMoodAndQuality } from "./selector";
 import { z } from "zod";
 
 const OllamaEmbedResponseSchema = z.object({
@@ -43,19 +44,42 @@ function lexicalScore(query: string, track: CatalogTrack): number {
 export async function rankTracksByVibe(
   query: string,
   tracks: readonly CatalogTrack[],
-  options?: { timeoutMs?: number; maxEmbedCandidates?: number }
+  options?: {
+    timeoutMs?: number;
+    maxEmbedCandidates?: number;
+    moodId?: string;
+    energyBand?: "chill" | "build" | "peak" | "bangers";
+    era?: "all" | "latest" | "retro" | "aunty-safe";
+    recentTrackIds?: readonly string[];
+  }
 ): Promise<CatalogTrack[]> {
   if (tracks.length <= 1) return [...tracks];
 
-  // Fast lexical pre-ranking keeps embedding batches small (~30 items -> <100ms on Ollama)
-  const lexicallySorted = [...tracks]
-    .map((track) => ({ track, score: lexicalScore(query, track) }))
-    .sort((a, b) => b.score - a.score)
+  // Multi-signal pre-ranking: YouTube Music quality + mood affinity + lexical alignment
+  const scored = tracks.map((track) => ({
+    track,
+    baseScore:
+      scoreTrackForMoodAndQuality(track, {
+        prompt: query,
+        moodId: options?.moodId,
+        energyBand: options?.energyBand,
+        era: options?.era,
+        recentTrackIds: options?.recentTrackIds,
+      }) +
+      lexicalScore(query, track) * 14,
+  }));
+
+  const sortedByScore = [...scored]
+    .sort((a, b) => b.baseScore - a.baseScore)
     .map((item) => item.track);
 
-  const cap = options?.maxEmbedCandidates ?? 32;
-  const head = lexicallySorted.slice(0, cap);
-  const tail = lexicallySorted.slice(cap);
+  const cap = options?.maxEmbedCandidates ?? 28;
+  const head = sortedByScore.slice(0, cap);
+  const tail = sortedByScore.slice(cap);
+
+  if ((options?.timeoutMs ?? 900) <= 5) {
+    return sortedByScore;
+  }
 
   const baseUrl = process.env.OLLAMA_BASE_URL ?? "http://localhost:11434";
   const model = process.env.OLLAMA_EMBED_MODEL ?? "nomic-embed-text:latest";
@@ -83,15 +107,19 @@ export async function rankTracksByVibe(
 
     const queryVec = vectors[0]!;
     const rankedHead = head
-      .map((track, idx) => ({
-        track,
-        score: cosineSimilarity(queryVec, vectors[idx + 1]!),
-      }))
+      .map((track, idx) => {
+        const qualityWeight = scored[idx]?.baseScore ?? 50;
+        const embedSim = cosineSimilarity(queryVec, vectors[idx + 1]!);
+        return {
+          track,
+          score: qualityWeight * 0.55 + embedSim * 45,
+        };
+      })
       .sort((a, b) => b.score - a.score)
       .map((item) => item.track);
 
     return [...rankedHead, ...tail];
   } catch {
-    return lexicallySorted;
+    return sortedByScore;
   }
 }
