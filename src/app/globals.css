@@ -113,3 +113,134 @@ body {
 .animate-eq-bar {
   animation: eqBounce var(--bpm-pulse-ms, 500ms) ease-in-out infinite;
 }
+
+@keyframes marigoldFall {
+  0% {
+    transform: translate3d(-12px, -16px, 0) rotate(0deg);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(18px, 42px, 0) rotate(120deg);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(-8px, 92px, 0) rotate(240deg);
+    opacity: 0.25;
+  }
+}
+
+@keyframes spotlightSweep {
+  0%,
+  100% {
+    transform: rotate(-16deg) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: rotate(16deg) scale(1.06);
+    opacity: 0.65;
+  }
+}
+
+@keyframes laserScan {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) rotate(-10deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) rotate(10deg);
+    opacity: 0.72;
+  }
+}
+
+@keyframes bubbleRise {
+  0%,
+  100% {
+    transform: translate3d(0, 18px, 0) scale(0.92);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(8px, -26px, 0) scale(1.1);
+    opacity: 0.68;
+  }
+}
+
+@keyframes diyaGlow {
+  0%,
+  100% {
+    transform: scale(0.95) translate3d(0, 0, 0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.08) translate3d(0, -8px, 0);
+    opacity: 0.85;
+  }
+}
+
+@keyframes mandalaSpin {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes streakSlide {
+  0% {
+    transform: translate3d(-25%, 0, 0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(10%, 0, 0);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(-25%, 0, 0);
+    opacity: 0.25;
+  }
+}
+
+@keyframes fireworkPulse {
+  0%,
+  100% {
+    transform: scale(0.84);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.78;
+  }
+}
+
+.animate-marigold-fall {
+  animation: marigoldFall 9s ease-in-out infinite;
+}
+
+.animate-spotlight-sweep {
+  animation: spotlightSweep 11s ease-in-out infinite;
+}
+
+.animate-laser-scan {
+  animation: laserScan 7.5s ease-in-out infinite;
+}
+
+.animate-bubble-rise {
+  animation: bubbleRise 10s ease-in-out infinite;
+}
+
+.animate-diya-glow {
+  animation: diyaGlow 5.5s ease-in-out infinite;
+}
+
+.animate-mandala-spin {
+  animation: mandalaSpin 48s linear infinite;
+}
+
+.animate-streak-slide {
+  animation: streakSlide 6s ease-in-out infinite;
+}
+
+.animate-firework-pulse {
+  animation: fireworkPulse 4.5s ease-in-out infinite;
+}

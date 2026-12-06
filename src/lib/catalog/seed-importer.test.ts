@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { matchesLane } from "@/lib/db/catalog-repo";
+import { matchesLane, queryCatalog } from "@/lib/db/catalog-repo";
 import { parseIso8601Duration } from "@/lib/youtube/data-api";
 import { parseSeedCsv } from "./seed-importer";
 
@@ -38,5 +38,25 @@ describe("parseSeedCsv and lane matching", () => {
     expect(parseIso8601Duration("PT3M35S")).toBe(215);
     expect(parseIso8601Duration("PT1H2M5S")).toBe(3725);
     expect(parseIso8601Duration("invalid")).toBeNull();
+  });
+
+  it("queries mood playlists with preserved harvested hooks and distinct headliners", async () => {
+    const mehendi = await queryCatalog({ mood: "mehendi" });
+    const baraat = await queryCatalog({ mood: "baraat" });
+    const afterParty = await queryCatalog({ mood: "after-party" });
+
+    expect(mehendi.length).toBeGreaterThan(0);
+    expect(baraat.length).toBeGreaterThan(0);
+    expect(afterParty.length).toBeGreaterThan(0);
+
+    expect(mehendi[0]?.id).not.toBe(baraat[0]?.id);
+    expect(baraat[0]?.id).not.toBe(afterParty[0]?.id);
+
+    const anyCommentHooks = [
+      ...mehendi.slice(0, 15),
+      ...baraat.slice(0, 15),
+      ...afterParty.slice(0, 15),
+    ].some((t) => t.hook.source === "llm_guess");
+    expect(anyCommentHooks).toBe(true);
   });
 });

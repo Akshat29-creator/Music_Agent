@@ -16,6 +16,10 @@ test("Creative 3-step DJ Wizard (Occasion -> Languages -> Crowd & Mix) launches 
 
   // Step 1: Select MEHENDI
   await page.getByTestId("mood-card-mehendi").click();
+  await expect(page.getByTestId("ambient-mood-backdrop")).toHaveAttribute(
+    "data-visual-variant",
+    "mehendi-henna"
+  );
   await expect(
     page.getByRole("heading", { name: /WHAT ARE WE PLAYING\?/i })
   ).toBeVisible();
@@ -35,6 +39,13 @@ test("Creative 3-step DJ Wizard (Occasion -> Languages -> Crowd & Mix) launches 
 
   await expect(page).toHaveURL(/\/play\?.*mood=mehendi.*era=retro/);
   await expect(page.getByTestId("live-queue-list")).toBeVisible();
+  await expect(page.getByTestId("console-mood-stage")).toHaveAttribute(
+    "data-visual-variant",
+    "mehendi-henna"
+  );
+  await expect(page.getByTestId("hero-mood-ornament")).toContainText(
+    /Henna Mandala Lounge/i
+  );
 
   expect(consoleErrors).toEqual([]);
 });
@@ -56,6 +67,10 @@ test("Direct /play navigation hydrates cleanly with zero SSR mismatch", async ({
     "/play?vibe=2am%20after-party&lane=english:edm&mood=after-party"
   );
   await expect(page.getByTestId("live-queue-list")).toBeVisible();
+  await expect(page.getByTestId("console-mood-stage")).toHaveAttribute(
+    "data-visual-variant",
+    "afterparty-lasers"
+  );
   await expect(page.getByTestId("open-crowd-link")).toHaveAttribute(
     "href",
     /^\/crowd\/[a-z0-9-]+$/

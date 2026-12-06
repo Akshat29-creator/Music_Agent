@@ -139,7 +139,12 @@ export function LandingHero({ catalogStats }: LandingHeroProps) {
   const visibleCards = modeTab === "shaadi" ? SHAADI_FUNCTIONS : PARTY_MOODS;
 
   return (
-    <div className="relative min-h-[85vh] overflow-hidden">
+    <div
+      data-testid="landing-mood-root"
+      data-mood={activeTheme.id}
+      data-visual-variant={activeTheme.visualVariant}
+      className="relative min-h-[85vh] overflow-hidden"
+    >
       <AmbientMoodBackdrop theme={activeTheme} />
 
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-7 sm:px-8">
@@ -551,7 +556,11 @@ export function LandingHero({ catalogStats }: LandingHeroProps) {
               {/* Automatic DJ Cut & Blend Intelligence (no manual prompts needed) */}
               <div
                 data-testid="auto-cut-summary-card"
-                className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-black/40 p-4"
+                className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 transition-colors duration-500"
+                style={{
+                  background: activeTheme.panelBg,
+                  borderColor: activeTheme.cardBorder,
+                }}
               >
                 <div className="flex items-start gap-3">
                   <Sliders

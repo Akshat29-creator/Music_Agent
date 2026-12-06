@@ -6,6 +6,7 @@ import { Flame, Pause, Play, Sparkles } from "lucide-react";
 import { getEnergyAccent } from "@/lib/design-tokens";
 import { triggerHaptic } from "@/lib/haptics";
 import type { DemoTrack } from "@/lib/player/types";
+import type { MoodTheme } from "@/lib/themes/mood-themes";
 
 interface HeroStageProps {
   readonly liveTrack: DemoTrack;
@@ -14,6 +15,7 @@ interface HeroStageProps {
   readonly isBlending: boolean;
   readonly liveTimeSec: number;
   readonly fireCount: number;
+  readonly theme?: MoodTheme;
   readonly onFire: () => void;
   readonly onTogglePlay?: () => void;
   readonly onSeekSec?: (seconds: number) => void;
@@ -26,6 +28,7 @@ export function HeroStage({
   isBlending,
   liveTimeSec,
   fireCount,
+  theme,
   onFire,
   onTogglePlay,
   onSeekSec,
@@ -45,8 +48,50 @@ export function HeroStage({
   const playheadRatio = Math.min(1, Math.max(0, liveTimeSec / duration));
   const confPct = Math.round(liveTrack.hook.confidence * 100);
 
+  const outerRingVariantClass =
+    theme?.visualVariant === "mehendi-henna" || theme?.visualVariant === "garba-mandala"
+      ? "border-dashed border-2"
+      : theme?.visualVariant === "afterparty-lasers" || theme?.visualVariant === "gym-pulse"
+        ? "border-2"
+        : "border";
+
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b0b12] p-5 sm:p-6">
+    <div
+      data-testid="hero-stage-card"
+      data-visual-variant={theme?.visualVariant ?? "default"}
+      className="relative overflow-hidden rounded-3xl border border-white/10 p-5 transition-colors duration-500 sm:p-6"
+      style={{
+        background: theme?.panelSurface ?? "#0b0b12",
+        borderColor: theme?.cardBorder,
+      }}
+    >
+      {/* Mood-specific interior aura */}
+      {theme && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full opacity-25 blur-3xl transition-colors duration-700"
+          style={{
+            background: `radial-gradient(circle, ${theme.secondaryAccent}, ${theme.accentGlow}, transparent 70%)`,
+          }}
+        />
+      )}
+      {theme && (
+        <div
+          data-testid="hero-mood-ornament"
+          className="relative z-10 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-black/25 px-3.5 py-2 backdrop-blur-sm"
+          style={{ borderColor: theme.cardBorder }}
+        >
+          <span
+            className="font-mono text-[11px] font-bold uppercase tracking-widest"
+            style={{ color: theme.accent }}
+          >
+            {theme.ornamentLabel}
+          </span>
+          <span className="font-mono text-[11px] text-[#d4d4e4]">
+            {theme.cutStrategyLabel}
+          </span>
+        </div>
+      )}
       {/* Subtle accent color wipe during crossfade blend */}
       <AnimatePresence>
         {isBlending && (
@@ -98,9 +143,10 @@ export function HeroStage({
           {/* Spinning vinyl ring */}
           <div
             aria-hidden="true"
-            className="animate-vinyl-spin absolute inset-2 rounded-full border border-white/15 bg-[radial-gradient(circle_at_center,#1e1e2e_0%,#08080e_70%)]"
+            className={`animate-vinyl-spin absolute inset-2 rounded-full ${outerRingVariantClass} bg-[radial-gradient(circle_at_center,#1e1e2e_0%,#08080e_70%)]`}
             style={{
               animationPlayState: isPlaying ? "running" : "paused",
+              borderColor: theme?.accent ? `${theme.accent}66` : "rgba(255,255,255,0.15)",
             }}
           />
 
@@ -196,12 +242,14 @@ export function HeroStage({
               {[0, 0.12, 0.24, 0.08, 0.3, 0.16, 0.04, 0.22].map((delay, idx) => (
                 <span
                   key={idx}
-                  className={`w-1.5 origin-bottom rounded-full bg-[var(--accent-energy)] will-change-transform ${
+                  className={`w-1.5 origin-bottom rounded-full will-change-transform ${
                     isPlaying ? "animate-eq-bar" : "opacity-30"
                   }`}
                   style={{
                     height: "100%",
                     animationDelay: `${delay}s`,
+                    backgroundColor:
+                      theme && idx % 2 === 1 ? theme.secondaryAccent : "var(--accent-energy)",
                     transform: isPlaying ? undefined : "scaleY(0.25)",
                   }}
                 />

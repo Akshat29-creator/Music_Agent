@@ -5,16 +5,32 @@ const SAD_RE =
   /\b(sad|bewafa|bewaffa|qismat|mann bharrya|kaun hoyega|soch|dear mama|judai|dard|heartbreak|tanha|khairiyat|channa mereya|what was i made for|demons|tadap|alvida|titliaan|breakup)\b/i;
 
 const CHILL_ROMANTIC_RE =
-  /\b(pasoori|kaun tujhe|tujh mein rab|pehli dafa|gerua|kesariya|agar tum|shayad|zaalima|excuses|softly|raataan lambiyan|chand sifarish|kun faya|sufi|acoustic|ghazal|melody|unplugged|ballad|love song|tere sang|bol na halke|die with a smile|perfect|all of me|samjhawan|hawayein|bulleya)\b/i;
+  /\b(pasoori|kaun tujhe|tujh mein rab|pehli dafa|gerua|kesariya|agar tum|shayad|zaalima|excuses|softly|raataan lambiyan|chand sifarish|kun faya|sufi|acoustic|ghazal|melody|unplugged|ballad|love song|tere sang|bol na halke|die with a smile|perfect|all of me|samjhawan|hawayein|bulleya|skyfall|stay with me)\b/i;
 
 const WEDDING_FOLK_RE =
-  /\b(mehendi|mehndi|haldi|sangeet|baraat|shaadi|wedding|dhol|ghodi|lehenga|banna|banni|navrai|din shagna|gal mitthi|thumakda|dulhania|chudi|payal|sasural|kudmayi|banno|ghoomar|nagada|sauda khara|morni|laung laachi|sadi gali|zingaat|dholida|chogada|genda|nachde|gur naalo|ainvayi|tainu leke|chunnari|chaiyya|tunak|mundian|gallan goodiyaan)\b/i;
+  /\b(mehendi|mehndi|haldi|sangeet|baraat|shaadi|wedding|dhol|ghodi|lehenga|lehnga|banna|banni|navrai|din shagna|gal mitthi|thumakda|dulhania|chudi|payal|sasural|kudmayi|banno|ghoomar|nagada|sauda khara|morni|laung laachi|sadi gali|zingaat|dholida|chogada|genda|nachde|gur naalo|ainvayi|tenu leke|tainu leke|chunnari|chaiyya|tunak|mundian|gallan goodiyaan|dilliwaali|rangisari|madhaniya|kabira)\b/i;
 
 const HIGH_DANCE_PARTY_RE =
-  /\b(party|dance|banger|dj|nach|nacho|naach|bhangra|gabru|patola|chull|bom diggy|kala chashma|badtameez|abhi toh party|dil chori|mauja|swag|tamma|laila|kar gayi|high rated|3 peg|lahore|suit|suit punjabi|nikle currant|mercy|she don't know|char baj|saturday|makhna|tauba|millionaire|blue eyes|brown munde|proper patola|dhoom|ghungroo|jhoome jo|paani paani|bijlee|aankh marey|o saki|kamariya)\b/i;
+  /\b(party|dance|banger|dj|nach|nacho|naach|bhangra|gabru|patola|chull|bom diggy|kala chashma|badtameez|abhi toh party|dil chori|mauja|swag|tamma|laila|kar gayi|high rated|3 peg|lahore|suit|suit punjabi|nikle currant|mercy|she don't know|char baj|saturday|makhna|tauba|millionaire|blue eyes|brown munde|proper patola|dhoom|ghungroo|jhoome jo|paani paani|bijlee|aankh marey|o saki|kamariya|yeah!|tik tok|one kiss|lush life|no lie|thunder|animals|levitating)\b/i;
 
 const CLUB_EDM_HIPHOP_RE =
-  /\b(blinding lights|waiting for love|titanium|levels|animals|sicko|fe!n|not like us|highest in the room|espresso|levitating|calm down|amplifier|295|so high|3:59 am|saza-e-maut|daaku|no cap|woh|makhna|millionaire|char baj|party all night|bom diggy|tauba|dj waley|blue eyes|hookah|edm|trap|bass|club|rave)\b/i;
+  /\b(blinding lights|waiting for love|wake me up|titanium|levels|animals|sicko|fe!n|not like us|highest in the room|espresso|levitating|calm down|one kiss|titanium|yeah!|tik tok|amplifier|295|so high|3:59 am|saza-e-maut|daaku|no cap|woh|makhna|millionaire|char baj|party all night|bom diggy|tauba|dj waley|blue eyes|hookah|edm|trap|bass|club|rave)\b/i;
+
+// Distinct Pro DJ signature priority per mood so Mehendi != Haldi != Baraat != Sangeet != After-Party
+const MOOD_SIGNATURE_WEIGHTS = {
+  mehendi: /\b(mehndi|mehendi|navrai|chudi|payal|aaj sajeya|din shagna|laembadgini|kudmayi|sasural|cutiepie|gal mitthi|banno|chitta|madhaniya|rangisari|she don't know|gallan goodiyaan|kabira)\b/i,
+  haldi: /\b(navrai|genda|badrinath|morni|london thumakda|nachde|sadi gali|lahore|balle|suit|gallan|gur naalo|laung laachi|dholida|nikle currant)\b/i,
+  baraat: /\b(sauda khara|tunak|mundian|london thumakda|tenu leke|tainu leke|ainvayi|morni banke|dhol|bhangra|kala chashma|zingaat|3 peg|nagada|dilliwaali|mauja|dil chori|swag se swagat|badtameez dil)\b/i,
+  sangeet: /\b(badtameez|kar gayi chull|proper patola|ghoomar|gallan goodiyaan|bom diggy|saturday|london thumakda|kala chashma|nachde|dil chori|tamma|radha|morni|tauba)\b/i,
+  cocktail: /\b(tauba|ghungroo|softly|brown munde|blinding lights|levitating|calm down|one kiss|makhna|proper patola|pasoori|lahore|bombshell|she don't know|bom diggy|lover)\b/i,
+  "after-party": /\b(wake me up|waiting for love|titanium|blinding lights|saturday|char baj|party all night|abhi toh party|makhna|millionaire|not like us|sicko|fe!n|highest in the room|yeah!|tik tok|one kiss|animals)\b/i,
+  "house-party": /\b(kar gayi chull|kala chashma|badtameez|abhi toh party|dil chori|3 peg|high rated|bom diggy|tauba|blinding lights|yeah!|tik tok|beauty and a beat|hey ya|september|one kiss|believer|blue eyes|mercy)\b/i,
+  diwali: /\b(badtameez|gallan|badrinath|london thumakda|kala chashma|nagada|chaiyya|swag|ghoomar|proper patola|kudmayi|bom diggy|chudi|payal)\b/i,
+  garba: /\b(garba|dandiya|nagada|dholida|chogada|kamariya|ghoomar|indhana|saawan mein|maine payal|chudi|radha)\b/i,
+  gym: /\b(295|levels|so high|believer|animals|sicko|fe!n|not like us|highest in the room|3:59|saza-e-maut|wake me up|waiting for love|thunder)\b/i,
+  "chill-dinner": /\b(pasoori|die with a smile|skyfall|kaun tujhe|tujh mein rab|pehli dafa|gerua|chand sifarish|excuses|softly|what was i made for|stay with me|kun faya|sufi|acoustic|cold|baarishein|raataan)\b/i,
+  "road-trip": /\b(pasoori|softly|excuses|lover|ilahi|chaiyya|blinding lights|calm down|there's nothing holdin|hey ya|september|die with a smile|one kiss|wake me up)\b/i,
+};
 
 const DIRECT_FIXES = {
   "udra3Mfw2oo": { title: "London Thumakda", artist: "Labh Janjua, Sonu Kakkar & Neha Kakkar", energy: 9, bpm: 124 },
@@ -34,6 +50,13 @@ const DIRECT_FIXES = {
   "yIIGQB6EMAM": { title: "Bom Diggy Diggy", artist: "Zack Knight & Jasmin Walia", energy: 8, bpm: 104 },
   "92ydUdqWE1g": { title: "Tunak Tunak Tun", artist: "Daler Mehndi", energy: 10, bpm: 130 },
   "x9WO2ieJMYk": { title: "Mundian To Bach Ke", artist: "Panjabi MC", energy: 9, bpm: 100 },
+  "JRfuAukYTKg": { title: "Titanium", artist: "David Guetta & Sia", energy: 9, bpm: 126 },
+  "IcrbM1l_BoI": { title: "Wake Me Up", artist: "Avicii", energy: 9, bpm: 124 },
+  "DkeiKbqa02g": { title: "One Kiss", artist: "Calvin Harris & Dua Lipa", energy: 8, bpm: 124 },
+  "TUVcZfQe-Kw": { title: "Levitating", artist: "Dua Lipa", energy: 8, bpm: 103 },
+  "LYEqeUr-158": { title: "Sauda Khara Khara", artist: "Diljit Dosanjh & Sukhbir", energy: 10, bpm: 130 },
+  "hEHNef66HT0": { title: "Navrai Majhi", artist: "Sunidhi Chauhan & Swanand Kirkire", energy: 8, bpm: 118 },
+  "1EadhOBcfI0": { title: "Morni Banke", artist: "Guru Randhawa & Neha Kakkar", energy: 9, bpm: 118 },
 };
 
 function cleanName(str) {
@@ -44,10 +67,65 @@ function cleanName(str) {
     .trim();
 }
 
-function main() {
+function loadEnvKey(name) {
+  if (process.env[name]) return process.env[name];
+  try {
+    const envText = readFileSync(path.join(process.cwd(), ".env.local"), "utf-8");
+    for (const line of envText.split(/\r?\n/)) {
+      if (line.startsWith(`${name}=`)) return line.slice(name.length + 1).trim();
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+async function fetchCommentChorusStart(ytId, durationSec, apiKey) {
+  try {
+    const url = `https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId=${encodeURIComponent(
+      ytId
+    )}&order=relevance&maxResults=15&textFormat=plainText&key=${apiKey}`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const candidates = [];
+    for (const item of data.items || []) {
+      const text = item.snippet?.topLevelComment?.snippet?.textOriginal || "";
+      const likes = Math.max(1, item.snippet?.topLevelComment?.snippet?.likeCount || 0);
+      const regex = /\b(?:(\d):)?(\d{1,2}):(\d{2})\b/g;
+      let m;
+      while ((m = regex.exec(text)) !== null) {
+        const sec = Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
+        if (sec >= 18 && sec <= Math.max(40, durationSec - 52)) {
+          const hype = /drop|best|chorus|hook|part|vibe|dhol|beat|wait/i.test(text) ? 3 : 1;
+          candidates.push({ sec, weight: Math.log10(likes + 1) * hype });
+        }
+      }
+    }
+    if (candidates.length === 0) return null;
+    let best = candidates[0];
+    let bestScore = -1;
+    for (const c of candidates) {
+      const score = candidates
+        .filter((x) => Math.abs(x.sec - c.sec) <= 4)
+        .reduce((a, x) => a + x.weight, 0);
+      if (score > bestScore) {
+        bestScore = score;
+        best = c;
+      }
+    }
+    return best ? best.sec : null;
+  } catch {
+    return null;
+  }
+}
+
+async function main() {
   const catalogPath = path.join(process.cwd(), "data", "harvested-catalog.json");
   const moodPlaylistsPath = path.join(process.cwd(), "data", "mood-playlists.json");
   const tracks = JSON.parse(readFileSync(catalogPath, "utf-8").replace(/^\uFEFF/, ""));
+  const apiKey = loadEnvKey("YOUTUBE_API_KEY");
+  const withComments = process.argv.includes("--with-comments") && Boolean(apiKey);
 
   const ALL_MOOD_IDS = [
     "baraat", "haldi", "mehendi", "sangeet", "cocktail",
@@ -65,7 +143,6 @@ function main() {
     } else {
       t.title = cleanName(t.title) || t.title;
       t.artist = cleanName(t.artist) || t.artist;
-      // Fix swapped "Artist Song — Song Title" pattern
       if (/^Millind Gaba/i.test(t.title)) {
         t.title = "She Don't Know";
         t.artist = "Millind Gaba";
@@ -88,7 +165,6 @@ function main() {
     const isDance = !isSad && HIGH_DANCE_PARTY_RE.test(hay);
     const isClub = !isSad && CLUB_EDM_HIPHOP_RE.test(hay);
 
-    // Fix corrupted e=1..2 on upbeat pop/club songs
     if (!isSad && !isChill && t.energy <= 4) {
       t.energy = isClub || isDance ? 8 : 7;
     }
@@ -100,7 +176,6 @@ function main() {
       assignedMoods.add("chill-dinner");
       t.energy = Math.min(t.energy, 5);
     } else if (isChill && !isWedding && !isDance) {
-      // Strictly mellow / acoustic / Sufi songs stay in chill / road-trip / romantic evening
       assignedMoods.add("chill-dinner");
       assignedMoods.add("road-trip");
       if (t.energy >= 5 && t.energy <= 7) {
@@ -109,13 +184,14 @@ function main() {
       t.energy = Math.min(t.energy, 6);
     } else {
       if (isWedding) {
-        if (/mehendi|mehndi|navrai|chudi|payal|aaj sajeya|din shagna|thumakda|laembadgini|kudmayi|sasural|gal mitthi|chand|banno|morni|cutiepie|gallan|badrinath|laung/i.test(hay)) {
+        if (MOOD_SIGNATURE_WEIGHTS.mehendi.test(hay) || /laung/i.test(hay)) {
           assignedMoods.add("mehendi");
         }
-        if (/haldi|navrai|genda|badrinath|gallan|london|morni|suit|balle|nachde|sadi gali|laembadgini|chudi|payal|gur naalo|laung|tauba|she don/i.test(hay)) {
+        if (MOOD_SIGNATURE_WEIGHTS.haldi.test(hay) || /laung|sadi gali|morni|badrinath|gallan|london/i.test(hay)) {
           assignedMoods.add("haldi");
+          t.energy = Math.max(t.energy, 8);
         }
-        if (/baraat|dhol|bhangra|sauda khara|london thumakda|gallan|badrinath|kala chashma|badtameez|tunak|mundian|morni|nagada|zingaat|laung|sadi gali|abhi toh party|mauja|dil chori|tainu leke|high rated|3 peg|proper patola|swag/i.test(hay)) {
+        if (MOOD_SIGNATURE_WEIGHTS.baraat.test(hay) || (t.energy >= 8 && t.lang === "punjabi" && !/saza|3:59|295|daaku/i.test(hay))) {
           assignedMoods.add("baraat");
         }
         assignedMoods.add("sangeet");
@@ -127,7 +203,7 @@ function main() {
         assignedMoods.add("house-party");
         assignedMoods.add("diwali");
         assignedMoods.add("cocktail");
-        if (t.energy >= 8 && (/dhol|bhangra|chull|kala|badtameez|swag|dil chori|mauja|high rated|3 peg|tauba|morni|gallan|badrinath|london|zingaat|laung/i.test(hay) || t.lang === "punjabi")) {
+        if (t.energy >= 8 && (MOOD_SIGNATURE_WEIGHTS.baraat.test(hay) || t.lang === "punjabi")) {
           assignedMoods.add("baraat");
         }
         if (/patola|gabru|tauba|lahore|she don't|morni|london|gallan|suit|nikle|badri|sadi gali|3 peg|bhangra|laembadgini|dhol|nachde|balle|ishq/i.test(hay)) {
@@ -143,19 +219,18 @@ function main() {
         if (!/saza-e-maut|3:59|fe!n|sicko/i.test(hay)) {
           assignedMoods.add("house-party");
         }
-        if (t.energy >= 8 || /295|levels|so high|believer|sicko|fe!n|not like us|waiting for love|animals/i.test(hay)) {
+        if (t.energy >= 8 || MOOD_SIGNATURE_WEIGHTS.gym.test(hay)) {
           assignedMoods.add("gym");
         }
       }
 
-      if (t.lang === "garba-gujarati" || /garba|dandiya|nagada|dholida|chogada|kamariya|ghoomar/i.test(hay)) {
+      if (t.lang === "garba-gujarati" || MOOD_SIGNATURE_WEIGHTS.garba.test(hay)) {
         assignedMoods.add("garba");
         assignedMoods.add("mehendi");
         assignedMoods.add("haldi");
         assignedMoods.add("sangeet");
       }
 
-      // General pop / upbeat track categorization without leaking everywhere
       if (assignedMoods.size === 0) {
         if (t.energy <= 5) {
           assignedMoods.add("chill-dinner");
@@ -175,19 +250,24 @@ function main() {
       assignedMoods.add("retro");
     }
 
-    // Never mix sad/dark gangsta rap into joyful family/wedding functions
     if (/saza-e-maut|3:59|fe!n|sicko|not like us|295|daaku/i.test(hay)) {
       for (const fam of ["baraat", "haldi", "mehendi", "sangeet", "diwali", "chill-dinner", "garba"]) {
         assignedMoods.delete(fam);
       }
     }
-    if (/espresso|shower|believer|demons|animals|beauty and a beat|radioactive|september|hey ya|party rock|blinding lights|waiting for love/i.test(hay)) {
+    if (/espresso|shower|believer|demons|animals|beauty and a beat|radioactive|september|hey ya|party rock|blinding lights|waiting for love|wake me up|titanium|yeah!|tik tok|one kiss|lush life|no lie|thunder/i.test(hay)) {
       assignedMoods.delete("chill-dinner");
       assignedMoods.delete("mehendi");
       assignedMoods.delete("haldi");
       assignedMoods.add("house-party");
       assignedMoods.add("cocktail");
-      if (t.energy <= 5) t.energy = 8;
+      if (/wake me up|titanium|blinding lights|waiting for love|yeah!|tik tok|one kiss/i.test(hay)) {
+        assignedMoods.add("after-party");
+      }
+      if (t.energy <= 6) t.energy = 8;
+    }
+    if (/zingaat|dholida|nagada|sauda khara|tunak|mundian|tenu leke|tainu leke|ainvayi|london thumakda/i.test(hay)) {
+      t.energy = Math.max(t.energy, 9);
     }
     if (/die with a smile/i.test(hay)) {
       t.energy = 4;
@@ -209,26 +289,55 @@ function main() {
     t.tags = Array.from(new Set([...assignedMoods, ...(t.tags.includes("aunty-safe") && !isSad ? ["aunty-safe"] : [])]));
   }
 
-  // Recompute clean sorted playlists for all 12 moods
+  // Distinct per-mood ranking using online DJ signature match FIRST, then qualityScore
   const moodPlaylists = {};
   for (const mood of ALL_MOOD_IDS) {
+    const sigRe = MOOD_SIGNATURE_WEIGHTS[mood];
     moodPlaylists[mood] = tracks
       .filter((t) => t.moods.includes(mood) || t.tags.includes(mood))
       .sort((a, b) => {
-        const aCanon = DIRECT_FIXES[a.ytId] ? 25 : 0;
-        const bCanon = DIRECT_FIXES[b.ytId] ? 25 : 0;
-        const aPrimary = a.moods[0] === mood ? 15 : 0;
-        const bPrimary = b.moods[0] === mood ? 15 : 0;
-        return bCanon + bPrimary + (b.qualityScore || 50) - (aCanon + aPrimary + (a.qualityScore || 50));
+        const aHay = `${a.title} ${a.artist}`;
+        const bHay = `${b.title} ${b.artist}`;
+        const aSig = sigRe && sigRe.test(aHay) ? 45 : 0;
+        const bSig = sigRe && sigRe.test(bHay) ? 45 : 0;
+        const aPrimary = a.moods[0] === mood ? 12 : 0;
+        const bPrimary = b.moods[0] === mood ? 12 : 0;
+        return bSig + bPrimary + (b.qualityScore || 50) * 0.5 - (aSig + aPrimary + (a.qualityScore || 50) * 0.5);
       })
       .map((t) => t.id);
+  }
+
+  // Enrich top 45 signature tracks with real YouTube comment chorus timestamps if missing
+  if (withComments) {
+    const signatureIds = Array.from(
+      new Set(ALL_MOOD_IDS.flatMap((m) => moodPlaylists[m].slice(0, 6)))
+    );
+    let hits = 0;
+    for (const id of signatureIds) {
+      const tr = tracks.find((x) => x.id === id);
+      if (!tr || tr.hook?.source !== "fallback") continue;
+      const start = await fetchCommentChorusStart(tr.ytId, tr.durationSec, apiKey);
+      if (start !== null) {
+        hits += 1;
+        const span = tr.energy >= 8 ? 50 : 62;
+        tr.hook = {
+          startSec: start,
+          endSec: Math.min(tr.durationSec - 4, start + span),
+          source: "llm_guess",
+          confidence: 0.45,
+          status: "unverified",
+          version: 1,
+        };
+      }
+    }
+    console.log(`Fetched ${hits} new comment chorus cue points across ${signatureIds.length} signature DJ tracks.`);
   }
 
   writeFileSync(catalogPath, JSON.stringify(tracks, null, 2), "utf-8");
   writeFileSync(moodPlaylistsPath, JSON.stringify(moodPlaylists, null, 2), "utf-8");
 
-  console.log("Polished 12 mood playlists cleanly:");
-  for (const m of ALL_MOOD_IDS) {
+  console.log("Polished distinct per-mood DJ playlists:");
+  for (const m of ["mehendi", "haldi", "sangeet", "baraat", "cocktail", "after-party", "chill-dinner"]) {
     const sample = moodPlaylists[m].slice(0, 6).map((id) => {
       const tr = tracks.find((x) => x.id === id);
       return `${tr.title} — ${tr.artist} [${tr.lang}, e=${tr.energy}]`;
@@ -237,4 +346,4 @@ function main() {
   }
 }
 
-main();
+void main();

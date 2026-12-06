@@ -763,17 +763,22 @@
     "year": 2014,
     "lang": "english",
     "moods": [
-      "after-party",
-      "cocktail",
+      "sangeet",
       "house-party",
+      "diwali",
+      "cocktail",
+      "after-party",
       "gym",
+      "wedding",
       "party",
       "dance"
     ],
     "tags": [
-      "after-party",
-      "cocktail",
+      "sangeet",
       "house-party",
+      "diwali",
+      "cocktail",
+      "after-party",
       "gym",
       "aunty-safe"
     ],
@@ -1239,11 +1244,15 @@
     "moods": [
       "chill-dinner",
       "road-trip",
+      "cocktail",
+      "party",
+      "dance",
       "chill"
     ],
     "tags": [
       "chill-dinner",
       "road-trip",
+      "cocktail",
       "aunty-safe"
     ],
     "bpm": 84,
@@ -1421,12 +1430,14 @@
     "moods": [
       "after-party",
       "cocktail",
+      "gym",
       "party",
       "dance"
     ],
     "tags": [
       "after-party",
       "cocktail",
+      "gym",
       "aunty-safe"
     ],
     "bpm": 97,
@@ -1538,18 +1549,24 @@
     "year": 2017,
     "lang": "english",
     "moods": [
-      "chill-dinner",
-      "road-trip",
-      "chill"
+      "sangeet",
+      "house-party",
+      "diwali",
+      "cocktail",
+      "wedding",
+      "party",
+      "dance"
     ],
     "tags": [
-      "chill-dinner",
-      "road-trip",
+      "sangeet",
+      "house-party",
+      "diwali",
+      "cocktail",
       "aunty-safe"
     ],
     "bpm": 126,
     "camelotKey": "7A",
-    "energy": 5,
+    "energy": 8,
     "ytId": "fKopy74weus",
     "altYtIds": [],
     "embeddable": true,
@@ -1573,22 +1590,32 @@
     "id": "track-one-kiss",
     "slug": "one-kiss",
     "title": "One Kiss",
-    "artist": "Calvin Harris, Dua Lipa",
+    "artist": "Calvin Harris & Dua Lipa",
     "year": 2018,
     "lang": "english",
     "moods": [
-      "chill-dinner",
-      "road-trip",
-      "chill"
+      "sangeet",
+      "house-party",
+      "diwali",
+      "cocktail",
+      "after-party",
+      "gym",
+      "wedding",
+      "party",
+      "dance"
     ],
     "tags": [
-      "chill-dinner",
-      "road-trip",
+      "sangeet",
+      "house-party",
+      "diwali",
+      "cocktail",
+      "after-party",
+      "gym",
       "aunty-safe"
     ],
-    "bpm": 126,
+    "bpm": 124,
     "camelotKey": "10A",
-    "energy": 5,
+    "energy": 8,
     "ytId": "DkeiKbqa02g",
     "altYtIds": [],
     "embeddable": true,
@@ -1616,18 +1643,24 @@
     "year": 2015,
     "lang": "english",
     "moods": [
-      "chill-dinner",
-      "road-trip",
-      "chill"
+      "sangeet",
+      "house-party",
+      "diwali",
+      "cocktail",
+      "wedding",
+      "party",
+      "dance"
     ],
     "tags": [
-      "chill-dinner",
-      "road-trip",
+      "sangeet",
+      "house-party",
+      "diwali",
+      "cocktail",
       "aunty-safe"
     ],
     "bpm": 108,
     "camelotKey": "5A",
-    "energy": 5,
+    "energy": 8,
     "ytId": "tD4HCZe-tew",
     "altYtIds": [],
     "embeddable": true,
@@ -1655,18 +1688,24 @@
     "year": 2015,
     "lang": "english",
     "moods": [
-      "chill-dinner",
-      "road-trip",
-      "chill"
+      "house-party",
+      "sangeet",
+      "after-party",
+      "cocktail",
+      "wedding",
+      "party",
+      "dance"
     ],
     "tags": [
-      "chill-dinner",
-      "road-trip",
+      "house-party",
+      "sangeet",
+      "after-party",
+      "cocktail",
       "aunty-safe"
     ],
     "bpm": 117,
     "camelotKey": "12A",
-    "energy": 5,
+    "energy": 8,
     "ytId": "GxBSyx85Kp8",
     "altYtIds": [],
     "embeddable": true,
@@ -1694,20 +1733,30 @@
     "year": 2009,
     "lang": "english",
     "moods": [
-      "chill-dinner",
-      "road-trip",
+      "sangeet",
+      "house-party",
+      "diwali",
+      "cocktail",
+      "after-party",
+      "gym",
       "retro",
-      "chill"
+      "wedding",
+      "party",
+      "dance"
     ],
     "tags": [
-      "chill-dinner",
-      "road-trip",
+      "sangeet",
+      "house-party",
+      "diwali",
+      "cocktail",
+      "after-party",
+      "gym",
       "retro",
       "aunty-safe"
     ],
     "bpm": 112,
     "camelotKey": "10A",
-    "energy": 5,
+    "energy": 8,
     "ytId": "iP6XpLQM2Cs",
     "altYtIds": [],
     "embeddable": true,
@@ -1735,18 +1784,24 @@
     "year": 2017,
     "lang": "english",
     "moods": [
-      "chill-dinner",
-      "road-trip",
-      "chill"
+      "sangeet",
+      "house-party",
+      "diwali",
+      "cocktail",
+      "wedding",
+      "party",
+      "dance"
     ],
     "tags": [
-      "chill-dinner",
-      "road-trip",
+      "sangeet",
+      "house-party",
+      "diwali",
+      "cocktail",
       "aunty-safe"
     ],
     "bpm": 107,
     "camelotKey": "7A",
-    "energy": 5,
+    "energy": 8,
     "ytId": "GzU8KqOY8YA",
     "altYtIds": [],
     "embeddable": true,
@@ -2490,22 +2545,23 @@
     "year": 2013,
     "lang": "english",
     "moods": [
-      "house-party",
-      "sangeet",
       "after-party",
-      "wedding",
+      "cocktail",
+      "house-party",
+      "gym",
       "party",
       "dance"
     ],
     "tags": [
-      "house-party",
-      "sangeet",
       "after-party",
+      "cocktail",
+      "house-party",
+      "gym",
       "aunty-safe"
     ],
-    "bpm": 123,
+    "bpm": 124,
     "camelotKey": "9A",
-    "energy": 8,
+    "energy": 9,
     "ytId": "IcrbM1l_BoI",
     "altYtIds": [],
     "embeddable": true,
@@ -2673,6 +2729,7 @@
       "house-party",
       "diwali",
       "cocktail",
+      "baraat",
       "haldi",
       "mehendi",
       "wedding",
@@ -2684,6 +2741,7 @@
       "house-party",
       "diwali",
       "cocktail",
+      "baraat",
       "haldi",
       "mehendi",
       "aunty-safe"
@@ -3583,19 +3641,22 @@
     "year": 2014,
     "lang": "english",
     "moods": [
-      "cocktail",
+      "chill-dinner",
       "road-trip",
+      "cocktail",
       "party",
-      "dance"
+      "dance",
+      "chill"
     ],
     "tags": [
-      "cocktail",
+      "chill-dinner",
       "road-trip",
+      "cocktail",
       "aunty-safe"
     ],
     "bpm": 98,
     "camelotKey": "11B",
-    "energy": 7,
+    "energy": 6,
     "ytId": "pB-5XG-DbAA",
     "altYtIds": [],
     "embeddable": true,
@@ -3918,6 +3979,7 @@
       "house-party",
       "diwali",
       "cocktail",
+      "baraat",
       "haldi",
       "mehendi",
       "wedding",
@@ -3929,6 +3991,7 @@
       "house-party",
       "diwali",
       "cocktail",
+      "baraat",
       "haldi",
       "mehendi",
       "aunty-safe"
@@ -4812,9 +4875,7 @@
     "year": 2017,
     "lang": "hindi",
     "moods": [
-      "mehendi",
       "haldi",
-      "baraat",
       "sangeet",
       "diwali",
       "wedding",
@@ -4822,9 +4883,7 @@
       "dance"
     ],
     "tags": [
-      "mehendi",
       "haldi",
-      "baraat",
       "sangeet",
       "diwali",
       "aunty-safe"
@@ -5126,18 +5185,20 @@
     "lang": "hindi",
     "moods": [
       "mehendi",
-      "haldi",
       "sangeet",
       "diwali",
+      "garba",
+      "haldi",
       "wedding",
       "party",
       "dance"
     ],
     "tags": [
       "mehendi",
-      "haldi",
       "sangeet",
       "diwali",
+      "garba",
+      "haldi",
       "aunty-safe"
     ],
     "bpm": 105,
@@ -5149,10 +5210,10 @@
     "versionLabel": null,
     "durationSec": 275,
     "hook": {
-      "startSec": 66,
-      "endSec": 128,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 32,
+      "endSec": 94,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -5732,7 +5793,7 @@
     "durationSec": 203,
     "hook": {
       "startSec": 49,
-      "endSec": 111,
+      "endSec": 99,
       "source": "fallback",
       "confidence": 0.25,
       "status": "unverified",
@@ -5874,7 +5935,6 @@
     "moods": [
       "mehendi",
       "haldi",
-      "baraat",
       "sangeet",
       "diwali",
       "wedding",
@@ -5884,7 +5944,6 @@
     "tags": [
       "mehendi",
       "haldi",
-      "baraat",
       "sangeet",
       "diwali",
       "aunty-safe"
@@ -5898,10 +5957,10 @@
     "versionLabel": null,
     "durationSec": 279,
     "hook": {
-      "startSec": 67,
-      "endSec": 117,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 219,
+      "endSec": 269,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -5923,6 +5982,7 @@
       "house-party",
       "diwali",
       "cocktail",
+      "baraat",
       "haldi",
       "mehendi",
       "wedding",
@@ -5934,6 +5994,7 @@
       "house-party",
       "diwali",
       "cocktail",
+      "baraat",
       "haldi",
       "mehendi",
       "aunty-safe"
@@ -5948,7 +6009,7 @@
     "durationSec": 150,
     "hook": {
       "startSec": 36,
-      "endSec": 98,
+      "endSec": 86,
       "source": "fallback",
       "confidence": 0.25,
       "status": "unverified",
@@ -6008,13 +6069,17 @@
     "year": 2013,
     "lang": "hindi",
     "moods": [
-      "chill-dinner",
-      "road-trip",
-      "chill"
+      "garba",
+      "mehendi",
+      "haldi",
+      "sangeet",
+      "wedding"
     ],
     "tags": [
-      "chill-dinner",
-      "road-trip",
+      "garba",
+      "mehendi",
+      "haldi",
+      "sangeet",
       "aunty-safe"
     ],
     "bpm": 126,
@@ -6328,26 +6393,31 @@
   {
     "id": "track-levitating-featuring-dababy",
     "slug": "levitating-featuring-dababy",
-    "title": "Levitating Featuring DaBaby",
+    "title": "Levitating",
     "artist": "Dua Lipa",
     "year": 2020,
     "lang": "english",
     "moods": [
-      "after-party",
-      "cocktail",
+      "sangeet",
       "house-party",
+      "diwali",
+      "cocktail",
+      "after-party",
       "gym",
+      "wedding",
       "party",
       "dance"
     ],
     "tags": [
-      "after-party",
-      "cocktail",
+      "sangeet",
       "house-party",
+      "diwali",
+      "cocktail",
+      "after-party",
       "gym",
       "aunty-safe"
     ],
-    "bpm": 105,
+    "bpm": 103,
     "camelotKey": "11A",
     "energy": 8,
     "ytId": "TUVcZfQe-Kw",
@@ -6513,19 +6583,19 @@
       "diwali",
       "aunty-safe"
     ],
-    "bpm": 112,
+    "bpm": 130,
     "camelotKey": "9A",
-    "energy": 5,
+    "energy": 10,
     "ytId": "LYEqeUr-158",
     "altYtIds": [],
     "embeddable": true,
     "versionLabel": null,
     "durationSec": 222,
     "hook": {
-      "startSec": 53,
-      "endSec": 115,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 150,
+      "endSec": 200,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -6585,7 +6655,6 @@
       "house-party",
       "diwali",
       "cocktail",
-      "baraat",
       "wedding",
       "party",
       "dance"
@@ -6595,7 +6664,6 @@
       "house-party",
       "diwali",
       "cocktail",
-      "baraat",
       "aunty-safe"
     ],
     "bpm": 120,
@@ -7256,10 +7324,10 @@
     "versionLabel": null,
     "durationSec": 177,
     "hook": {
-      "startSec": 42,
-      "endSec": 104,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 50,
+      "endSec": 112,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -7332,17 +7400,17 @@
     ],
     "bpm": 135,
     "camelotKey": "9B",
-    "energy": 5,
+    "energy": 9,
     "ytId": "2gcsgfzqN8k",
     "altYtIds": [],
     "embeddable": true,
     "versionLabel": null,
     "durationSec": 232,
     "hook": {
-      "startSec": 56,
-      "endSec": 118,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 178,
+      "endSec": 228,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -7375,7 +7443,7 @@
     ],
     "bpm": 134,
     "camelotKey": "9A",
-    "energy": 5,
+    "energy": 9,
     "ytId": "Rd9wF5fAnVw",
     "altYtIds": [],
     "embeddable": true,
@@ -7383,7 +7451,7 @@
     "durationSec": 177,
     "hook": {
       "startSec": 42,
-      "endSec": 104,
+      "endSec": 92,
       "source": "fallback",
       "confidence": 0.25,
       "status": "unverified",
@@ -8065,7 +8133,6 @@
     "year": 2014,
     "lang": "hindi",
     "moods": [
-      "mehendi",
       "haldi",
       "baraat",
       "sangeet",
@@ -8075,7 +8142,6 @@
       "dance"
     ],
     "tags": [
-      "mehendi",
       "haldi",
       "baraat",
       "sangeet",
@@ -8112,20 +8178,22 @@
     "year": 2011,
     "lang": "hindi",
     "moods": [
-      "house-party",
+      "baraat",
       "sangeet",
+      "diwali",
       "wedding",
       "party",
       "dance"
     ],
     "tags": [
-      "house-party",
+      "baraat",
       "sangeet",
+      "diwali",
       "aunty-safe"
     ],
     "bpm": 114,
     "camelotKey": "12A",
-    "energy": 8,
+    "energy": 9,
     "ytId": "Cu3QpWEfqgg",
     "altYtIds": [],
     "embeddable": true,
@@ -8319,18 +8387,20 @@
     "lang": "hindi",
     "moods": [
       "mehendi",
-      "haldi",
       "sangeet",
       "diwali",
+      "garba",
+      "haldi",
       "wedding",
       "party",
       "dance"
     ],
     "tags": [
       "mehendi",
-      "haldi",
       "sangeet",
       "diwali",
+      "garba",
+      "haldi",
       "aunty-safe"
     ],
     "bpm": 122,
@@ -8342,10 +8412,10 @@
     "versionLabel": null,
     "durationSec": 228,
     "hook": {
-      "startSec": 55,
-      "endSec": 117,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 173,
+      "endSec": 224,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -8528,9 +8598,7 @@
     "year": 2024,
     "lang": "hindi",
     "moods": [
-      "mehendi",
       "haldi",
-      "baraat",
       "sangeet",
       "diwali",
       "wedding",
@@ -8538,9 +8606,7 @@
       "dance"
     ],
     "tags": [
-      "mehendi",
       "haldi",
-      "baraat",
       "sangeet",
       "diwali"
     ],
@@ -8553,10 +8619,10 @@
     "versionLabel": null,
     "durationSec": 200,
     "hook": {
-      "startSec": 48,
-      "endSec": 98,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 40,
+      "endSec": 90,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -9413,10 +9479,10 @@
     "versionLabel": null,
     "durationSec": 281,
     "hook": {
-      "startSec": 67,
-      "endSec": 117,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 223,
+      "endSec": 273,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -9639,6 +9705,7 @@
       "house-party",
       "diwali",
       "cocktail",
+      "baraat",
       "haldi",
       "mehendi",
       "wedding",
@@ -9650,6 +9717,7 @@
       "house-party",
       "diwali",
       "cocktail",
+      "baraat",
       "haldi",
       "mehendi",
       "aunty-safe"
@@ -9664,7 +9732,7 @@
     "durationSec": 208,
     "hook": {
       "startSec": 50,
-      "endSec": 112,
+      "endSec": 100,
       "source": "fallback",
       "confidence": 0.25,
       "status": "unverified",
@@ -10189,7 +10257,7 @@
     ],
     "bpm": 123,
     "camelotKey": "6A",
-    "energy": 6,
+    "energy": 8,
     "ytId": "w_HaezV0DqI",
     "altYtIds": [],
     "embeddable": true,
@@ -10197,7 +10265,7 @@
     "durationSec": 217,
     "hook": {
       "startSec": 52,
-      "endSec": 114,
+      "endSec": 102,
       "source": "fallback",
       "confidence": 0.25,
       "status": "unverified",
@@ -11684,23 +11752,21 @@
     "year": 2018,
     "lang": "hindi",
     "moods": [
-      "baraat",
+      "haldi",
       "sangeet",
       "diwali",
       "garba",
       "mehendi",
-      "haldi",
       "wedding",
       "party",
       "dance"
     ],
     "tags": [
-      "baraat",
+      "haldi",
       "sangeet",
       "diwali",
       "garba",
       "mehendi",
-      "haldi",
       "aunty-safe"
     ],
     "bpm": 128,
@@ -12851,8 +12917,8 @@
   {
     "id": "track-titanium-ft-sia",
     "slug": "titanium-ft-sia",
-    "title": "Titanium ft. Sia",
-    "artist": "David Guetta",
+    "title": "Titanium",
+    "artist": "David Guetta & Sia",
     "year": 2011,
     "lang": "english",
     "moods": [
@@ -12869,9 +12935,9 @@
       "house-party",
       "gym"
     ],
-    "bpm": 123,
+    "bpm": 126,
     "camelotKey": "11A",
-    "energy": 10,
+    "energy": 9,
     "ytId": "JRfuAukYTKg",
     "altYtIds": [],
     "embeddable": true,
@@ -12984,23 +13050,21 @@
     "year": 2018,
     "lang": "hindi",
     "moods": [
-      "baraat",
+      "haldi",
       "sangeet",
       "diwali",
       "garba",
       "mehendi",
-      "haldi",
       "wedding",
       "party",
       "dance"
     ],
     "tags": [
-      "baraat",
+      "haldi",
       "sangeet",
       "diwali",
       "garba",
       "mehendi",
-      "haldi",
       "aunty-safe"
     ],
     "bpm": 122,
@@ -13012,10 +13076,10 @@
     "versionLabel": null,
     "durationSec": 217,
     "hook": {
-      "startSec": 52,
-      "endSec": 102,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 32,
+      "endSec": 82,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -13115,15 +13179,17 @@
     "year": 2024,
     "lang": "punjabi",
     "moods": [
-      "house-party",
+      "baraat",
       "sangeet",
+      "diwali",
       "wedding",
       "party",
       "dance"
     ],
     "tags": [
-      "house-party",
-      "sangeet"
+      "baraat",
+      "sangeet",
+      "diwali"
     ],
     "bpm": 98,
     "camelotKey": "10A",
@@ -13351,12 +13417,11 @@
   {
     "id": "track-morni-banke-video",
     "slug": "morni-banke-video",
-    "title": "Morni Banke Video",
-    "artist": "Guru Randhawa",
+    "title": "Morni Banke",
+    "artist": "Guru Randhawa & Neha Kakkar",
     "year": 2018,
     "lang": "hindi",
     "moods": [
-      "mehendi",
       "haldi",
       "baraat",
       "sangeet",
@@ -13366,14 +13431,13 @@
       "dance"
     ],
     "tags": [
-      "mehendi",
       "haldi",
       "baraat",
       "sangeet",
       "diwali",
       "aunty-safe"
     ],
-    "bpm": 115,
+    "bpm": 118,
     "camelotKey": "6A",
     "energy": 9,
     "ytId": "1EadhOBcfI0",
@@ -15463,10 +15527,10 @@
     "versionLabel": null,
     "durationSec": 277,
     "hook": {
-      "startSec": 66,
-      "endSec": 116,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 212,
+      "endSec": 262,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -15791,10 +15855,10 @@
     "versionLabel": null,
     "durationSec": 171,
     "hook": {
-      "startSec": 41,
-      "endSec": 103,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 39,
+      "endSec": 101,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -17601,14 +17665,16 @@
     "year": 2017,
     "lang": "hindi",
     "moods": [
-      "house-party",
+      "garba",
+      "mehendi",
+      "haldi",
       "sangeet",
-      "wedding",
-      "party",
-      "dance"
+      "wedding"
     ],
     "tags": [
-      "house-party",
+      "garba",
+      "mehendi",
+      "haldi",
       "sangeet",
       "aunty-safe"
     ],
@@ -17642,6 +17708,7 @@
     "year": 2011,
     "lang": "hindi",
     "moods": [
+      "baraat",
       "sangeet",
       "diwali",
       "wedding",
@@ -17649,6 +17716,7 @@
       "dance"
     ],
     "tags": [
+      "baraat",
       "sangeet",
       "diwali",
       "aunty-safe"
@@ -18656,20 +18724,20 @@
     "lang": "garba-gujarati",
     "moods": [
       "mehendi",
-      "haldi",
       "sangeet",
       "diwali",
       "garba",
+      "haldi",
       "wedding",
       "party",
       "dance"
     ],
     "tags": [
       "mehendi",
-      "haldi",
       "sangeet",
       "diwali",
       "garba",
+      "haldi",
       "aunty-safe"
     ],
     "bpm": 136,
@@ -18681,10 +18749,10 @@
     "versionLabel": null,
     "durationSec": 276,
     "hook": {
-      "startSec": 66,
-      "endSec": 116,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 50,
+      "endSec": 100,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -19857,7 +19925,6 @@
       "house-party",
       "diwali",
       "cocktail",
-      "baraat",
       "wedding",
       "party",
       "dance"
@@ -19867,7 +19934,6 @@
       "house-party",
       "diwali",
       "cocktail",
-      "baraat",
       "aunty-safe"
     ],
     "bpm": 93,
@@ -20442,7 +20508,7 @@
       "diwali",
       "aunty-safe"
     ],
-    "bpm": 112,
+    "bpm": 118,
     "camelotKey": "11A",
     "energy": 8,
     "ytId": "hEHNef66HT0",
@@ -20537,10 +20603,10 @@
     "versionLabel": null,
     "durationSec": 234,
     "hook": {
-      "startSec": 56,
-      "endSec": 106,
-      "source": "fallback",
-      "confidence": 0.25,
+      "startSec": 177,
+      "endSec": 227,
+      "source": "llm_guess",
+      "confidence": 0.45,
       "status": "unverified",
       "version": 1
     },
@@ -28272,15 +28338,17 @@
     "year": 2015,
     "lang": "hindi",
     "moods": [
-      "house-party",
+      "baraat",
       "sangeet",
+      "diwali",
       "wedding",
       "party",
       "dance"
     ],
     "tags": [
-      "house-party",
+      "baraat",
       "sangeet",
+      "diwali",
       "aunty-safe"
     ],
     "bpm": 122,
@@ -30475,7 +30543,6 @@
       "house-party",
       "diwali",
       "cocktail",
-      "baraat",
       "haldi",
       "mehendi",
       "after-party",
@@ -30489,7 +30556,6 @@
       "house-party",
       "diwali",
       "cocktail",
-      "baraat",
       "haldi",
       "mehendi",
       "after-party",
@@ -34030,6 +34096,7 @@
       "house-party",
       "diwali",
       "cocktail",
+      "baraat",
       "haldi",
       "mehendi",
       "wedding",
@@ -34041,6 +34108,7 @@
       "house-party",
       "diwali",
       "cocktail",
+      "baraat",
       "haldi",
       "mehendi"
     ],
@@ -34054,7 +34122,7 @@
     "durationSec": 151,
     "hook": {
       "startSec": 36,
-      "endSec": 98,
+      "endSec": 86,
       "source": "fallback",
       "confidence": 0.25,
       "status": "unverified",
@@ -38791,23 +38859,21 @@
     "year": 2023,
     "lang": "hindi",
     "moods": [
-      "baraat",
+      "haldi",
       "sangeet",
       "diwali",
       "garba",
       "mehendi",
-      "haldi",
       "wedding",
       "party",
       "dance"
     ],
     "tags": [
-      "baraat",
+      "haldi",
       "sangeet",
       "diwali",
       "garba",
       "mehendi",
-      "haldi",
       "aunty-safe"
     ],
     "bpm": 127,
@@ -40202,7 +40268,6 @@
     "year": 2025,
     "lang": "hindi",
     "moods": [
-      "mehendi",
       "haldi",
       "baraat",
       "sangeet",
@@ -40212,7 +40277,6 @@
       "dance"
     ],
     "tags": [
-      "mehendi",
       "haldi",
       "baraat",
       "sangeet",
@@ -40221,7 +40285,7 @@
     ],
     "bpm": 114,
     "camelotKey": "9A",
-    "energy": 8,
+    "energy": 9,
     "ytId": "OqlQ5eVxbX0",
     "altYtIds": [],
     "embeddable": true,
@@ -40252,6 +40316,7 @@
       "after-party",
       "cocktail",
       "house-party",
+      "gym",
       "party",
       "dance"
     ],
@@ -40259,11 +40324,12 @@
       "after-party",
       "cocktail",
       "house-party",
+      "gym",
       "aunty-safe"
     ],
     "bpm": 82,
     "camelotKey": "8A",
-    "energy": 6,
+    "energy": 8,
     "ytId": "WsmBJOb-hWU",
     "altYtIds": [],
     "embeddable": true,
@@ -40271,7 +40337,7 @@
     "durationSec": 427,
     "hook": {
       "startSec": 102,
-      "endSec": 164,
+      "endSec": 152,
       "source": "fallback",
       "confidence": 0.25,
       "status": "unverified",
@@ -42724,7 +42790,7 @@
     ],
     "bpm": 134,
     "camelotKey": "9A",
-    "energy": 8,
+    "energy": 9,
     "ytId": "IrCNlJuDki4",
     "altYtIds": [],
     "embeddable": true,
@@ -45356,20 +45422,20 @@
     "lang": "garba-gujarati",
     "moods": [
       "mehendi",
-      "haldi",
       "sangeet",
       "diwali",
       "garba",
+      "haldi",
       "wedding",
       "party",
       "dance"
     ],
     "tags": [
       "mehendi",
-      "haldi",
       "sangeet",
       "diwali",
       "garba",
+      "haldi",
       "aunty-safe"
     ],
     "bpm": 124,

@@ -1,5 +1,19 @@
 export type ParticleStyle = "petals" | "sparks" | "neon" | "stars";
 
+export type MoodVisualVariant =
+  | "mehendi-henna"
+  | "haldi-marigolds"
+  | "sangeet-spotlights"
+  | "cocktail-bubbles"
+  | "baraat-fireworks"
+  | "afterparty-lasers"
+  | "houseparty-equalizer"
+  | "diwali-diyas"
+  | "garba-mandala"
+  | "gym-pulse"
+  | "roadtrip-horizon"
+  | "chill-candles";
+
 export interface MoodTheme {
   readonly id: string;
   readonly label: string;
@@ -9,11 +23,17 @@ export interface MoodTheme {
   readonly lane: string;
   readonly bgTop: string;
   readonly bgBottom: string;
+  readonly panelBg: string;
+  readonly panelSurface: string;
   readonly cardBg: string;
   readonly cardBorder: string;
   readonly accent: string;
+  readonly secondaryAccent: string;
   readonly accentGlow: string;
   readonly particleStyle: ParticleStyle;
+  readonly visualVariant: MoodVisualVariant;
+  readonly ornamentLabel: string;
+  readonly cutStrategyLabel: string;
   readonly showGarland: boolean;
   readonly energyBand: "chill" | "build" | "peak" | "bangers";
   readonly defaultCurve: readonly number[];
@@ -29,11 +49,17 @@ export const SHAADI_FUNCTIONS: readonly MoodTheme[] = [
     lane: "hindi:wedding",
     bgTop: "#092a17",
     bgBottom: "#04120a",
+    panelBg: "linear-gradient(155deg, rgba(10, 52, 29, 0.92), rgba(5, 22, 13, 0.96))",
+    panelSurface: "rgba(13, 58, 32, 0.72)",
     cardBg: "rgba(9, 42, 23, 0.72)",
     cardBorder: "rgba(250, 204, 21, 0.35)",
     accent: "#facc15",
+    secondaryAccent: "#34d399",
     accentGlow: "rgba(250, 204, 21, 0.32)",
     particleStyle: "petals",
+    visualVariant: "mehendi-henna",
+    ornamentLabel: "Henna Mandala Lounge",
+    cutStrategyLabel: "Warm 24-bar vocal Pro-Blend from chorus entry",
     showGarland: true,
     energyBand: "build",
     defaultCurve: [5, 6, 6, 7, 7, 8, 7, 6],
@@ -47,11 +73,17 @@ export const SHAADI_FUNCTIONS: readonly MoodTheme[] = [
     lane: "punjabi:wedding",
     bgTop: "#362204",
     bgBottom: "#140b02",
+    panelBg: "linear-gradient(155deg, rgba(66, 40, 5, 0.92), rgba(24, 13, 3, 0.96))",
+    panelSurface: "rgba(74, 44, 6, 0.72)",
     cardBg: "rgba(54, 34, 4, 0.72)",
     cardBorder: "rgba(251, 191, 36, 0.45)",
     accent: "#fbbf24",
+    secondaryAccent: "#fb923c",
     accentGlow: "rgba(251, 191, 36, 0.36)",
     particleStyle: "petals",
+    visualVariant: "haldi-marigolds",
+    ornamentLabel: "Marigold Dhol Courtyard",
+    cutStrategyLabel: "Beat-locked 16-bar dhol hook transition",
     showGarland: true,
     energyBand: "peak",
     defaultCurve: [7, 8, 8, 9, 9, 8, 8, 7],
@@ -65,11 +97,17 @@ export const SHAADI_FUNCTIONS: readonly MoodTheme[] = [
     lane: "hindi:wedding",
     bgTop: "#340a14",
     bgBottom: "#140408",
+    panelBg: "linear-gradient(155deg, rgba(62, 12, 26, 0.92), rgba(22, 5, 11, 0.96))",
+    panelSurface: "rgba(68, 15, 30, 0.72)",
     cardBg: "rgba(52, 10, 20, 0.72)",
     cardBorder: "rgba(245, 158, 11, 0.4)",
     accent: "#f59e0b",
+    secondaryAccent: "#f472b6",
     accentGlow: "rgba(245, 158, 11, 0.34)",
     particleStyle: "petals",
+    visualVariant: "sangeet-spotlights",
+    ornamentLabel: "Spotlight Choreo Stage",
+    cutStrategyLabel: "Bar-quantized choreo hook cut with EQ blend",
     showGarland: true,
     energyBand: "peak",
     defaultCurve: [6, 7, 8, 9, 10, 10, 9, 8],
@@ -83,11 +121,17 @@ export const SHAADI_FUNCTIONS: readonly MoodTheme[] = [
     lane: "punjabi:party",
     bgTop: "#1a0b2e",
     bgBottom: "#080410",
+    panelBg: "linear-gradient(155deg, rgba(33, 14, 58, 0.92), rgba(11, 5, 22, 0.96))",
+    panelSurface: "rgba(38, 17, 66, 0.72)",
     cardBg: "rgba(26, 11, 46, 0.72)",
     cardBorder: "rgba(34, 211, 238, 0.35)",
     accent: "#22d3ee",
+    secondaryAccent: "#c084fc",
     accentGlow: "rgba(34, 211, 238, 0.32)",
     particleStyle: "neon",
+    visualVariant: "cocktail-bubbles",
+    ornamentLabel: "Champagne Velvet Club",
+    cutStrategyLabel: "Silky 20-bar groove filter & bass-swap",
     showGarland: false,
     energyBand: "build",
     defaultCurve: [5, 6, 7, 8, 9, 9, 8, 7],
@@ -101,11 +145,17 @@ export const SHAADI_FUNCTIONS: readonly MoodTheme[] = [
     lane: "punjabi:wedding",
     bgTop: "#3d0b14",
     bgBottom: "#160307",
+    panelBg: "linear-gradient(155deg, rgba(72, 12, 24, 0.92), rgba(26, 4, 10, 0.96))",
+    panelSurface: "rgba(78, 15, 29, 0.74)",
     cardBg: "rgba(61, 11, 20, 0.72)",
     cardBorder: "rgba(251, 113, 133, 0.45)",
     accent: "#fb7185",
+    secondaryAccent: "#fbbf24",
     accentGlow: "rgba(251, 113, 133, 0.38)",
     particleStyle: "sparks",
+    visualVariant: "baraat-fireworks",
+    ornamentLabel: "Dhol Procession Fireworks",
+    cutStrategyLabel: "Drop-aligned bass-swap & fast 4-bar slam",
     showGarland: true,
     energyBand: "bangers",
     defaultCurve: [9, 9, 10, 10, 10, 10, 9, 9],
@@ -119,11 +169,17 @@ export const SHAADI_FUNCTIONS: readonly MoodTheme[] = [
     lane: "english:edm",
     bgTop: "#0e1226",
     bgBottom: "#05060b",
+    panelBg: "linear-gradient(155deg, rgba(16, 23, 48, 0.92), rgba(6, 8, 18, 0.96))",
+    panelSurface: "rgba(20, 29, 58, 0.75)",
     cardBg: "rgba(14, 18, 38, 0.78)",
     cardBorder: "rgba(163, 230, 53, 0.35)",
     accent: "#a3e635",
+    secondaryAccent: "#22d3ee",
     accentGlow: "rgba(163, 230, 53, 0.32)",
     particleStyle: "neon",
+    visualVariant: "afterparty-lasers",
+    ornamentLabel: "2AM Laser Underground",
+    cutStrategyLabel: "Club-style drop-swap straight to chorus peak",
     showGarland: false,
     energyBand: "bangers",
     defaultCurve: [8, 9, 10, 10, 9, 9, 8, 7],
@@ -140,11 +196,17 @@ export const PARTY_MOODS: readonly MoodTheme[] = [
     lane: "punjabi:party",
     bgTop: "#0f172a",
     bgBottom: "#06080f",
+    panelBg: "linear-gradient(155deg, rgba(19, 30, 54, 0.92), rgba(7, 10, 20, 0.96))",
+    panelSurface: "rgba(22, 36, 64, 0.74)",
     cardBg: "rgba(15, 23, 42, 0.78)",
     cardBorder: "rgba(34, 211, 238, 0.35)",
     accent: "#22d3ee",
+    secondaryAccent: "#818cf8",
     accentGlow: "rgba(34, 211, 238, 0.32)",
     particleStyle: "neon",
+    visualVariant: "houseparty-equalizer",
+    ornamentLabel: "Midnight House Strobe",
+    cutStrategyLabel: "High-energy 16-bar peak chorus mix",
     showGarland: false,
     energyBand: "peak",
     defaultCurve: [6, 7, 8, 9, 10, 10, 9, 8],
@@ -158,11 +220,17 @@ export const PARTY_MOODS: readonly MoodTheme[] = [
     lane: "diwali",
     bgTop: "#241134",
     bgBottom: "#090410",
+    panelBg: "linear-gradient(155deg, rgba(48, 22, 68, 0.92), rgba(14, 6, 24, 0.96))",
+    panelSurface: "rgba(56, 26, 78, 0.72)",
     cardBg: "rgba(36, 17, 52, 0.75)",
     cardBorder: "rgba(250, 204, 21, 0.4)",
     accent: "#facc15",
+    secondaryAccent: "#fb7185",
     accentGlow: "rgba(250, 204, 21, 0.35)",
     particleStyle: "sparks",
+    visualVariant: "diwali-diyas",
+    ornamentLabel: "Diya & Sparkler Terrace",
+    cutStrategyLabel: "Festive sing-along hook blend with sparkling outro",
     showGarland: true,
     energyBand: "peak",
     defaultCurve: [6, 7, 8, 9, 9, 10, 8, 7],
@@ -176,11 +244,17 @@ export const PARTY_MOODS: readonly MoodTheme[] = [
     lane: "garba-gujarati:garba",
     bgTop: "#330a24",
     bgBottom: "#10030b",
+    panelBg: "linear-gradient(155deg, rgba(64, 13, 44, 0.92), rgba(20, 4, 14, 0.96))",
+    panelSurface: "rgba(72, 16, 50, 0.74)",
     cardBg: "rgba(51, 10, 36, 0.75)",
     cardBorder: "rgba(251, 146, 60, 0.45)",
     accent: "#fb923c",
+    secondaryAccent: "#f43f5e",
     accentGlow: "rgba(251, 146, 60, 0.35)",
     particleStyle: "petals",
+    visualVariant: "garba-mandala",
+    ornamentLabel: "Bandhani Dandiya Wheel",
+    cutStrategyLabel: "Nonstop 8-bar folk cadence lock",
     showGarland: true,
     energyBand: "bangers",
     defaultCurve: [8, 9, 9, 10, 10, 10, 9, 8],
@@ -194,11 +268,17 @@ export const PARTY_MOODS: readonly MoodTheme[] = [
     lane: "punjabi:gym",
     bgTop: "#2b090f",
     bgBottom: "#080305",
+    panelBg: "linear-gradient(155deg, rgba(56, 12, 20, 0.92), rgba(14, 4, 8, 0.96))",
+    panelSurface: "rgba(64, 14, 24, 0.76)",
     cardBg: "rgba(43, 9, 15, 0.8)",
     cardBorder: "rgba(244, 63, 94, 0.45)",
     accent: "#f43f5e",
+    secondaryAccent: "#fb923c",
     accentGlow: "rgba(244, 63, 94, 0.35)",
     particleStyle: "sparks",
+    visualVariant: "gym-pulse",
+    ornamentLabel: "PR Kinetic Bass Floor",
+    cutStrategyLabel: "Zero-intro drop slam at maximum energy",
     showGarland: false,
     energyBand: "bangers",
     defaultCurve: [9, 9, 10, 10, 10, 10, 9, 9],
@@ -212,11 +292,17 @@ export const PARTY_MOODS: readonly MoodTheme[] = [
     lane: "hindi:retro",
     bgTop: "#0a1d2e",
     bgBottom: "#040b12",
+    panelBg: "linear-gradient(155deg, rgba(13, 36, 56, 0.92), rgba(5, 14, 24, 0.96))",
+    panelSurface: "rgba(16, 44, 68, 0.72)",
     cardBg: "rgba(10, 29, 46, 0.75)",
     cardBorder: "rgba(56, 189, 248, 0.35)",
     accent: "#38bdf8",
+    secondaryAccent: "#a78bfa",
     accentGlow: "rgba(56, 189, 248, 0.3)",
     particleStyle: "stars",
+    visualVariant: "roadtrip-horizon",
+    ornamentLabel: "Midnight Highway Horizon",
+    cutStrategyLabel: "Breezy 24-bar sing-along glide",
     showGarland: false,
     energyBand: "build",
     defaultCurve: [5, 5, 6, 7, 7, 6, 5, 5],
@@ -230,11 +316,17 @@ export const PARTY_MOODS: readonly MoodTheme[] = [
     lane: "hindi:sufi",
     bgTop: "#0b1922",
     bgBottom: "#050a0e",
+    panelBg: "linear-gradient(155deg, rgba(15, 32, 46, 0.92), rgba(6, 13, 20, 0.96))",
+    panelSurface: "rgba(19, 40, 56, 0.74)",
     cardBg: "rgba(11, 25, 34, 0.78)",
     cardBorder: "rgba(129, 140, 248, 0.35)",
     accent: "#818cf8",
+    secondaryAccent: "#fbbf24",
     accentGlow: "rgba(129, 140, 248, 0.3)",
     particleStyle: "stars",
+    visualVariant: "chill-candles",
+    ornamentLabel: "Candlelit Sufi Lounge",
+    cutStrategyLabel: "Velvet 32-bar harmonic fade across vocals",
     showGarland: false,
     energyBand: "chill",
     defaultCurve: [3, 3, 4, 4, 5, 4, 3, 3],

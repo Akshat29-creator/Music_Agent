@@ -248,6 +248,18 @@ export function DualDeckConsole({
       "--bpm-pulse-ms",
       `${Math.round(60_000 / Math.max(40, liveTrack.bpm))}ms`
     );
+    document.documentElement.style.setProperty(
+      "--mood-panel",
+      activeMood.panelBg
+    );
+    document.documentElement.style.setProperty(
+      "--mood-surface",
+      activeMood.panelSurface
+    );
+    document.documentElement.style.setProperty(
+      "--mood-border",
+      activeMood.cardBorder
+    );
   }, [activeMood, liveTrack.bpm, liveTrack.energy]);
 
   useEffect(() => {
@@ -730,7 +742,12 @@ export function DualDeckConsole({
     snapshot.liveDeck === "B" ? snapshot.liveVolume : snapshot.cueVolume;
 
   return (
-    <main className="relative mx-auto max-w-6xl px-5 pb-28 py-8 sm:px-8 sm:pb-12">
+    <main
+      data-testid="console-mood-shell"
+      data-mood={activeMood.id}
+      data-visual-variant={activeMood.visualVariant}
+      className="relative mx-auto max-w-6xl px-5 pb-28 py-8 sm:px-8 sm:pb-12"
+    >
       <AmbientMoodBackdrop theme={activeMood} />
 
       {/* Screen-reader track announcement region */}
@@ -807,11 +824,20 @@ export function DualDeckConsole({
         </div>
       )}
 
-      <section className="mt-6 rounded-3xl border border-white/12 bg-[#0e0e16] p-6 sm:p-8">
+      <section
+        data-testid="console-mood-stage"
+        data-mood={activeMood.id}
+        data-visual-variant={activeMood.visualVariant}
+        className="mt-6 rounded-3xl border border-white/12 p-6 transition-colors duration-500 sm:p-8"
+        style={{
+          background: activeMood.panelBg,
+          borderColor: activeMood.cardBorder,
+        }}
+      >
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#b8b8cc]">
-              Lane: {activeLane} · {setName}
+              {activeMood.ornamentLabel} · Lane: {activeLane} · {setName}
             </p>
             <h1 className="mt-1 font-display text-2xl font-bold text-[#f6f6fb] sm:text-4xl">
               {liveTrack.title}
@@ -1077,6 +1103,7 @@ export function DualDeckConsole({
             isBlending={snapshot.status === "blending"}
             liveTimeSec={snapshot.liveTimeSec}
             fireCount={fireCount}
+            theme={activeMood}
             onFire={() => {
               setFireCount((c) => c + 1);
               sendTelemetry("fire", liveTrack.id, snapshot.liveTimeSec);
@@ -1104,9 +1131,13 @@ export function DualDeckConsole({
                 data-testid={`deck-card-${deck}`}
                 className={`rounded-2xl border p-4 transition-colors ${
                   isLive
-                    ? "border-[var(--accent-energy)] bg-[#161624]"
-                    : "border-white/10 bg-[#12121d]"
+                    ? "border-[var(--accent-energy)]"
+                    : "border-white/10"
                 }`}
+                style={{
+                  background: isLive ? activeMood.panelSurface : activeMood.cardBg,
+                  borderColor: isLive ? activeMood.accent : activeMood.cardBorder,
+                }}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -1401,7 +1432,13 @@ export function DualDeckConsole({
           }}
         />
 
-        <section className="rounded-3xl border border-white/10 bg-[#0e0e16] p-6">
+        <section
+          className="rounded-3xl border border-white/10 p-6 transition-colors duration-500"
+          style={{
+            background: activeMood.panelBg,
+            borderColor: activeMood.cardBorder,
+          }}
+        >
           <h2 className="font-display text-lg font-bold text-[#f6f6fb]">
             Engine Telemetry Log
           </h2>
@@ -1516,7 +1553,11 @@ export function DualDeckConsole({
       {/* Dedicated Mobile (< 700px) Thumb Transport Dock */}
       <div
         data-testid="mobile-transport-dock"
-        className="fixed bottom-3 left-3 right-3 z-40 flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-[#0e0e16]/95 px-3 py-2.5 shadow-2xl backdrop-blur-xl min-[701px]:hidden"
+        className="fixed bottom-3 left-3 right-3 z-40 flex items-center justify-between gap-2 rounded-2xl border border-white/15 px-3 py-2.5 shadow-2xl backdrop-blur-xl min-[701px]:hidden"
+        style={{
+          background: activeMood.panelBg,
+          borderColor: activeMood.cardBorder,
+        }}
       >
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs font-bold text-[#f6f6fb]">
