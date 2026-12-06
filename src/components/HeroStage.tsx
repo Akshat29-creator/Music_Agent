@@ -65,15 +65,26 @@ export function HeroStage({
         borderColor: theme?.cardBorder,
       }}
     >
-      {/* Mood-specific interior aura */}
+      {/* Mood-specific interior aura + stage corner glow */}
       {theme && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full opacity-25 blur-3xl transition-colors duration-700"
-          style={{
-            background: `radial-gradient(circle, ${theme.secondaryAccent}, ${theme.accentGlow}, transparent 70%)`,
-          }}
-        />
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full opacity-30 blur-3xl transition-colors duration-700"
+            style={{
+              background: `radial-gradient(circle, ${theme.secondaryAccent}, ${theme.accentGlow}, transparent 70%)`,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute -left-16 -bottom-16 h-48 w-48 rounded-full opacity-25 blur-3xl transition-colors duration-700 ${
+              isPlaying ? "animate-bpm-pulse" : ""
+            }`}
+            style={{
+              background: `radial-gradient(circle, ${theme.accent}, transparent 70%)`,
+            }}
+          />
+        </>
       )}
       {theme && (
         <div
@@ -132,13 +143,38 @@ export function HeroStage({
             transition: "transform 180ms ease-out",
           }}
         >
+          {/* Expanding harmonic beat wave when playing */}
+          {isPlaying && (
+            <div
+              aria-hidden="true"
+              className="animate-shockwave-ring pointer-events-none absolute left-1/2 top-1/2 h-44 w-44 rounded-full border will-change-transform"
+              style={{
+                borderColor: theme?.secondaryAccent ?? "var(--accent-energy)",
+              }}
+            />
+          )}
+
           {/* BPM-synced pulse ring */}
           <div
             aria-hidden="true"
-            className={`absolute inset-0 rounded-full border-2 border-[var(--accent-energy)]/60 will-change-transform ${
+            className={`absolute inset-0 rounded-full border-2 border-[var(--accent-energy)]/65 will-change-transform ${
               isPlaying ? "animate-bpm-pulse" : "opacity-25"
             }`}
           />
+
+          {/* Outer counter-rotating decorative mood halo */}
+          {theme && (
+            <div
+              aria-hidden="true"
+              className={`animate-spin-reverse absolute inset-1 rounded-full border border-dashed will-change-transform ${
+                isPlaying ? "opacity-55" : "opacity-20"
+              }`}
+              style={{
+                animationPlayState: isPlaying ? "running" : "paused",
+                borderColor: theme.secondaryAccent,
+              }}
+            />
+          )}
 
           {/* Spinning vinyl ring */}
           <div
@@ -239,7 +275,10 @@ export function HeroStage({
               aria-hidden="true"
               className="flex h-6 items-end gap-1"
             >
-              {[0, 0.12, 0.24, 0.08, 0.3, 0.16, 0.04, 0.22].map((delay, idx) => (
+              {[
+                0, 0.1, 0.22, 0.06, 0.28, 0.14, 0.04, 0.2, 0.12, 0.26, 0.08,
+                0.3, 0.18, 0.05, 0.24, 0.11,
+              ].map((delay, idx) => (
                 <span
                   key={idx}
                   className={`w-1.5 origin-bottom rounded-full will-change-transform ${
@@ -250,6 +289,13 @@ export function HeroStage({
                     animationDelay: `${delay}s`,
                     backgroundColor:
                       theme && idx % 2 === 1 ? theme.secondaryAccent : "var(--accent-energy)",
+                    boxShadow: isPlaying
+                      ? `0 0 8px ${
+                          theme && idx % 2 === 1
+                            ? theme.secondaryAccent
+                            : theme?.accentGlow ?? "rgba(34,211,238,0.4)"
+                        }`
+                      : undefined,
                     transform: isPlaying ? undefined : "scaleY(0.25)",
                   }}
                 />

@@ -345,3 +345,113 @@ body {
 .animate-confetti-dance {
   animation: confettiDance 8s ease-in-out infinite;
 }
+
+@keyframes mandalaSpinReverse {
+  from {
+    transform: rotate(360deg) scale(1);
+  }
+  to {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes sunburstSpin {
+  from {
+    transform: translate(-50%, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, 0) rotate(360deg);
+  }
+}
+
+@keyframes sparkleTwinkle {
+  0%,
+  100% {
+    transform: scale(0.55) rotate(0deg);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.25) rotate(45deg);
+    opacity: 0.95;
+  }
+}
+
+@keyframes fountainRise {
+  0% {
+    transform: translate3d(0, 28px, 0) scale(0.65);
+    opacity: 0.1;
+  }
+  45% {
+    transform: translate3d(8px, -45px, 0) scale(1.1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-6px, -110px, 0) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes shockwaveRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.72);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: translate3d(220%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes dandiyaSwing {
+  0%,
+  100% {
+    transform: rotate(-16deg) scale(0.96);
+    opacity: 0.45;
+  }
+  50% {
+    transform: rotate(16deg) scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+.animate-spin-reverse {
+  animation: mandalaSpinReverse 38s linear infinite;
+}
+
+.animate-sunburst-spin {
+  animation: sunburstSpin 65s linear infinite;
+}
+
+.animate-sparkle-twinkle {
+  animation: sparkleTwinkle 3.6s ease-in-out infinite;
+}
+
+.animate-fountain-rise {
+  animation: fountainRise 3.8s ease-out infinite;
+}
+
+.animate-shockwave-ring {
+  animation: shockwaveRing 2.6s ease-out infinite;
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 5.5s ease-in-out infinite;
+}
+
+.animate-dandiya-swing {
+  animation: dandiyaSwing 1.8s ease-in-out infinite;
+}

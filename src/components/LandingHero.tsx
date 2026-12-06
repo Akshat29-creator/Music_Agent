@@ -281,27 +281,43 @@ export function LandingHero({ catalogStats }: LandingHeroProps) {
                       key={card.id}
                       type="button"
                       data-testid={`mood-card-${card.id}`}
-                      whileHover={{ y: -3 }}
+                      whileHover={{ y: -4, scale: 1.015 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => {
                         setActiveTheme(card);
                         setVibeText(card.prompt);
                         setStep("languages");
                       }}
-                      className="group rounded-2xl border p-5 text-left transition-colors"
+                      className="group relative overflow-hidden rounded-2xl border p-5 text-left transition-colors"
                       style={{
                         backgroundColor: selected
                           ? card.accent
                           : card.cardBg,
                         borderColor: selected ? card.accent : card.cardBorder,
                         color: selected ? "#07070b" : "#f6f6fb",
+                        boxShadow: selected ? `0 0 28px ${card.accentGlow}` : undefined,
                       }}
                     >
-                      <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight">
-                        {card.label}
-                      </h2>
+                      <span
+                        aria-hidden="true"
+                        className="animate-shimmer-sweep pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 group-hover:opacity-100 will-change-transform"
+                      />
+                      <div className="relative z-10 flex items-center justify-between gap-2">
+                        <h2 className="font-display text-2xl font-extrabold uppercase tracking-tight">
+                          {card.label}
+                        </h2>
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${
+                            selected
+                              ? "bg-black/15 text-[#07070b]"
+                              : "bg-white/10 text-[#d4d4e4]"
+                          }`}
+                        >
+                          {card.ornamentLabel.split(" ")[0]}
+                        </span>
+                      </div>
                       <p
-                        className={`mt-2 text-sm leading-snug ${
+                        className={`relative z-10 mt-2 text-sm leading-snug ${
                           selected ? "text-[#07070b]/85" : "text-[#d4d4e4]"
                         }`}
                       >

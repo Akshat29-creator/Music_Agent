@@ -1173,6 +1173,13 @@ export function DualDeckConsole({
 
                 <div className="mt-4 flex items-center gap-4">
                   <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
+                    {isLive && deckSpinning && (
+                      <div
+                        aria-hidden="true"
+                        className="animate-bpm-pulse pointer-events-none absolute -inset-1.5 rounded-full border will-change-transform"
+                        style={{ borderColor: activeMood.secondaryAccent }}
+                      />
+                    )}
                     <div
                       aria-hidden="true"
                       className={`animate-vinyl-spin absolute inset-0 rounded-full border border-white/15 bg-[#090910] ${
@@ -1180,6 +1187,7 @@ export function DualDeckConsole({
                       }`}
                       style={{
                         animationPlayState: deckSpinning ? "running" : "paused",
+                        borderColor: isLive ? `${activeMood.accent}77` : undefined,
                       }}
                     />
                     {deckTrack ? (
@@ -1209,16 +1217,20 @@ export function DualDeckConsole({
                       aria-hidden="true"
                       className="mt-2.5 flex h-5 items-end gap-1"
                     >
-                      {[0.4, 0.85, 0.55, 0.95, 0.7, 0.5, 0.88, 0.6].map((h, i) => (
+                      {[0.4, 0.85, 0.55, 0.95, 0.7, 0.5, 0.88, 0.6, 0.76, 0.45].map((h, i) => (
                         <span
                           key={i}
-                          className={`w-1.5 origin-bottom rounded-full bg-[var(--accent-energy)] will-change-transform ${
-                            deckSpinning ? "animate-eq-bar" : "opacity-25"
+                          className={`w-1.5 origin-bottom rounded-full will-change-transform ${
+                            deckSpinning ? "animate-eq-bar" : "opacity-30"
                           }`}
                           style={{
                             height: "100%",
-                            animationDelay: `${i * 0.09}s`,
-                            transform: deckSpinning ? undefined : `scaleY(${Math.max(0.2, h * vol)})`,
+                            animationDelay: `${i * 0.08}s`,
+                            backgroundColor:
+                              i % 2 === 1 ? activeMood.secondaryAccent : "var(--accent-energy)",
+                            transform: deckSpinning
+                              ? undefined
+                              : `scaleY(${Math.max(0.2, h * vol)})`,
                           }}
                         />
                       ))}
