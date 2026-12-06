@@ -1,4 +1,21 @@
+import { readFileSync } from "fs";
+import path from "path";
 import type { CatalogTrack } from "@/lib/catalog/seed-importer";
+
+let cachedMoodPlaylists: Record<string, string[]> | null = null;
+function getMoodPlaylistsIndex(): Record<string, string[]> {
+  if (cachedMoodPlaylists) return cachedMoodPlaylists;
+  try {
+    const raw = readFileSync(
+      path.join(process.cwd(), "data", "mood-playlists.json"),
+      "utf-8"
+    );
+    cachedMoodPlaylists = JSON.parse(raw) as Record<string, string[]>;
+  } catch {
+    cachedMoodPlaylists = {};
+  }
+  return cachedMoodPlaylists;
+}
 
 interface MoodProfile {
   readonly boostKeywords: readonly string[];
@@ -260,8 +277,22 @@ export function scoreTrackForMoodAndQuality(
     recentTrackIds?: readonly string[];
   }
 ): number {
+  let score = 0;
+  const moodKey = opts.moodId?.toLowerCase();
+  const moodList = moodKey ? getMoodPlaylistsIndex()[moodKey] : undefined;
+  const moodRankIdx = moodList ? moodList.indexOf(track.id) : -1;
+
+  // Massive direct priority for tracks belonging cleanly to the selected mood's YouTube-curated playlist
+  if (moodRankIdx >= 0) {
+    score += 45 + Math.max(0, 20 - Math.floor(moodRankIdx / 3));
+  } else if (moodKey && (track.moods.includes(moodKey) || track.tags.includes(moodKey))) {
+    score += 28;
+  } else if (moodKey && moodKey !== "all") {
+    score -= 24;
+  }
+
   const quality = track.qualityScore ?? 65;
-  let score = quality * 0.45; // 0..45 base from real YT Music popularity + approval ratio
+  score = score + quality * 0.24; // Break ties by YouTube Music popularity & positive reception
 
   const hay = `${track.title} ${track.artist} ${track.lang} ${track.moods.join(" ")} ${track.tags.join(" ")}`.toLowerCase();
   const profile = opts.moodId ? MOOD_PROFILES[opts.moodId.toLowerCase()] : undefined;

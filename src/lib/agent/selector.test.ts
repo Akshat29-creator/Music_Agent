@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CatalogTrack } from "@/lib/catalog/seed-importer";
+import { conductQuickOpeningSet } from "./conductor";
 import {
   balanceMultiLangTopPool,
   isTrackSadOrMismatchedForMood,
@@ -99,5 +100,28 @@ describe("AI DJ Music Selector (YouTube Music quality & mood gating)", () => {
     const balanced = balanceMultiLangTopPool(tracks, ["hindi", "marathi"], 12);
     const marathiCount = balanced.filter((t) => t.lang === "marathi").length;
     expect(marathiCount).toBeGreaterThanOrEqual(4);
+  });
+
+  it("opens Baraat with authentic high-energy wedding dance hits (excluding Chill/Sad songs)", async () => {
+    const res = await conductQuickOpeningSet({
+      mode: "plan",
+      prompt: "Baraat procession nonstop dhol bangers",
+      lane: "punjabi:wedding",
+      moodId: "baraat",
+      langs: ["hindi", "punjabi"],
+      era: "all",
+      energyBand: "bangers",
+      energyCurve: [9, 9, 10, 10, 10, 9, 9, 8],
+      targetCount: 12,
+      lockedTrackIds: [],
+      recentTrackIds: [],
+      excludeArtists: [],
+      peakNow: false,
+    });
+
+    const titles = res.tracks.map((t) => t.title.toLowerCase());
+    expect(titles.some((t) => t.includes("pasoori"))).toBe(false);
+    expect(titles.some((t) => t.includes("mann bharrya"))).toBe(false);
+    expect(res.tracks.every((t) => t.energy >= 7)).toBe(true);
   });
 });

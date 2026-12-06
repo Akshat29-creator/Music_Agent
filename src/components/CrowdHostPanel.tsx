@@ -26,8 +26,38 @@ export function CrowdHostPanel({
   const [requests, setRequests] = useState<CrowdRequest[]>([]);
   const [qrUrl, setQrUrl] = useState<string>("");
   const [scanUrl, setScanUrl] = useState<string>("");
+  const [publicOrigin, setPublicOrigin] = useState<string | null>(null);
+  const [detectedLan, setDetectedLan] = useState<string | null>(lanOrigin);
+  const [preferLan, setPreferLan] = useState<boolean>(false);
   const [autoAccept, setAutoAccept] = useState<boolean>(false);
   const [copied, setCopied] = useState(false);
+
+  // Discover live Docker public HTTPS tunnel or LAN IPv4 so QR works reliably on phones
+  useEffect(() => {
+    let cancelled = false;
+    const resolveOrigins = async () => {
+      try {
+        const res = await fetch("/api/host-origin", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          publicUrl?: string | null;
+          lanOrigin?: string | null;
+        };
+        if (!cancelled) {
+          if (data.publicUrl) setPublicOrigin(data.publicUrl);
+          if (data.lanOrigin) setDetectedLan(data.lanOrigin);
+        }
+      } catch {
+        // Fallback to passed lanOrigin
+      }
+    };
+    void resolveOrigins();
+    const retry = setTimeout(() => void resolveOrigins(), 3500);
+    return () => {
+      cancelled = true;
+      clearTimeout(retry);
+    };
+  }, []);
 
   const handleModerate = useCallback(
     async (req: CrowdRequest, status: "approved" | "rejected") => {
@@ -82,7 +112,11 @@ export function CrowdHostPanel({
       window.location.hostname === "localhost" ||
       window.location.hostname === "127.0.0.1";
     const resolvedBase =
-      isLocalHost && lanOrigin ? lanOrigin : window.location.origin;
+      !preferLan && publicOrigin
+        ? publicOrigin
+        : isLocalHost && detectedLan
+          ? detectedLan
+          : window.location.origin;
     const crowdUrl = `${resolvedBase}/crowd/${setSlug}`;
     setScanUrl(crowdUrl);
     void QRCode.toDataURL(crowdUrl, {
@@ -94,7 +128,7 @@ export function CrowdHostPanel({
     void pollRequests();
     const timer = setInterval(() => void pollRequests(), 2500);
     return () => clearInterval(timer);
-  }, [lanOrigin, pollRequests, setSlug]);
+  }, [detectedLan, pollRequests, preferLan, publicOrigin, setSlug]);
 
   const sharePath = `/s/${setSlug}?lane=${encodeURIComponent(lane)}`;
   const pendingRequests = requests.filter((r) => r.status === "pending");
@@ -175,16 +209,28 @@ export function CrowdHostPanel({
             <div className="h-32 w-32 animate-pulse rounded-xl bg-white/10" />
           )}
             <span className="mt-2 font-mono text-[10px] text-[#f6f6fb]">
-              Scan to Send Songs
+              {publicOrigin && !preferLan ? "Public HTTPS QR (Any Phone)" : "Wi-Fi LAN QR"}
             </span>
             {scanUrl && (
-              <span
+              <a
+                href={scanUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 data-testid="crowd-qr-url"
-                className="mt-1 max-w-[145px] truncate font-mono text-[9px] text-[var(--accent-energy)]"
+                className="mt-1 max-w-[145px] truncate font-mono text-[9px] text-[var(--accent-energy)] underline"
                 title={scanUrl}
               >
                 {scanUrl.replace(/^https?:\/\//, "")}
-              </span>
+              </a>
+            )}
+            {publicOrigin && detectedLan && (
+              <button
+                type="button"
+                onClick={() => setPreferLan((p) => !p)}
+                className="mt-1.5 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-[9px] text-[#b8b8cc] hover:text-white"
+              >
+                Switch to {preferLan ? "Public HTTPS" : "Wi-Fi LAN"}
+              </button>
             )}
           </div>
 

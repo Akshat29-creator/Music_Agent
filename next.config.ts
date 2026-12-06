@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import os from "os";
 
 function getLocalNetworkOrigins(): string[] {
-  const origins = ["127.0.0.1", "localhost", "0.0.0.0"];
+  const origins = ["127.0.0.1", "localhost", "0.0.0.0", "*.trycloudflare.com"];
   const nets = os.networkInterfaces();
   for (const list of Object.values(nets)) {
     for (const iface of list ?? []) {

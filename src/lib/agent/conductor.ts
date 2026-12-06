@@ -150,8 +150,20 @@ function filterTracksByModeAndMood(
     }
   }
 
-  // 2. Lane / Mood filter: when explicit langs are selected, match mood/tags rather than overriding language
-  if (req.lane && req.lane !== "all") {
+  // 2. Primary Mood Gate first when explicit moodId exists; fallback to lane only when needed
+  let matchedByMoodId = false;
+  if (req.moodId) {
+    const byMoodTag = pool.filter(
+      (t) => t.tags.includes(req.moodId!) || t.moods.includes(req.moodId!)
+    );
+    if (byMoodTag.length >= 6) {
+      pool = byMoodTag;
+      labels.push(`moodId(${req.moodId})`);
+      matchedByMoodId = true;
+    }
+  }
+
+  if (!matchedByMoodId && req.lane && req.lane !== "all") {
     if (req.langs.length > 0 && req.lane.includes(":")) {
       const moodPart = req.lane.split(":")[1];
       if (moodPart) {
@@ -186,17 +198,6 @@ function filterTracksByModeAndMood(
     }
   }
 
-  // Also check moodId tag match when provided (e.g., haldi, mehendi, baraat, cocktail, after-party)
-  if (req.moodId) {
-    const byMoodTag = pool.filter(
-      (t) => t.tags.includes(req.moodId!) || t.moods.includes(req.moodId!)
-    );
-    if (byMoodTag.length >= 8) {
-      pool = byMoodTag;
-      labels.push(`tag(${req.moodId})`);
-    }
-  }
-
   // 3. Explicit Era / Crowd Filter ("latest", "retro", "aunty-safe")
   if (req.era === "latest") {
     const latest = pool.filter((t) => t.year >= 2019);
@@ -224,19 +225,19 @@ function filterTracksByModeAndMood(
   // 4. Strict Energy Band / "More energy" / "Only Bangers" / "Warming Up" / "Slow down"
   if (req.peakNow || directives.moreEnergy || req.energyBand === "bangers") {
     const high = pool.filter((t) => t.energy >= 8);
-    if (high.length >= 8) {
+    if (high.length >= 4) {
       pool = high;
       labels.push("energy>=8");
     }
   } else if (req.energyBand === "peak") {
     const peak = pool.filter((t) => t.energy >= 7);
-    if (peak.length >= 8) {
+    if (peak.length >= 4) {
       pool = peak;
       labels.push("energy>=7");
     }
   } else if (req.energyBand === "chill" || directives.slowDownCount > 0) {
     const chill = pool.filter((t) => t.energy <= 6);
-    if (chill.length >= 6) {
+    if (chill.length >= 4) {
       pool = chill;
       labels.push("energy<=6");
     }

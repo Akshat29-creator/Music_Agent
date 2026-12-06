@@ -93,7 +93,7 @@ async function main() {
 
   // 1. Query official YouTube comments on top 120 tracks to pinpoint chorus/drop timestamps
   let commentHits = 0;
-  if (apiKey) {
+  if (apiKey && !process.argv.includes("--embed-only")) {
     const topSlice = tracks.slice(0, 120);
     for (let i = 0; i < topSlice.length; i += 8) {
       const batch = topSlice.slice(i, i + 8);
