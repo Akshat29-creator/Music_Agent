@@ -38,3 +38,29 @@ test("Creative 3-step DJ Wizard (Occasion -> Languages -> Crowd & Mix) launches 
 
   expect(consoleErrors).toEqual([]);
 });
+
+test("Direct /play navigation hydrates cleanly with zero SSR mismatch", async ({
+  page,
+}) => {
+  const hydrationErrors: string[] = [];
+  const pageErrors: string[] = [];
+
+  page.on("pageerror", (err) => pageErrors.push(err.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && /hydration|mismatch/i.test(msg.text())) {
+      hydrationErrors.push(msg.text());
+    }
+  });
+
+  await page.goto(
+    "/play?vibe=2am%20after-party&lane=english:edm&mood=after-party"
+  );
+  await expect(page.getByTestId("live-queue-list")).toBeVisible();
+  await expect(page.getByTestId("open-crowd-link")).toHaveAttribute(
+    "href",
+    /^\/crowd\/[a-z0-9-]+$/
+  );
+
+  expect(hydrationErrors).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});

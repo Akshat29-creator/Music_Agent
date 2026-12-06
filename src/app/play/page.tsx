@@ -1,5 +1,6 @@
 import { DualDeckConsole } from "@/components/DualDeckConsole";
 import { conductQuickOpeningSet } from "@/lib/agent/conductor";
+import { makeSetSlug } from "@/lib/db/sets-repo";
 import { CutModeSchema, TransitionTypeSchema, type TransitionType } from "@/lib/player/types";
 import type { CutMode } from "@/lib/transition-math";
 import { resolveMoodTheme } from "@/lib/themes/mood-themes";
@@ -62,6 +63,7 @@ export default async function PlayPage({ searchParams }: PlayPageProps) {
 
   const cutParsed = CutModeSchema.safeParse(params.cut);
   const initialCutMode: CutMode = cutParsed.success ? cutParsed.data : "club";
+  const initialSetSlug = makeSetSlug(theme.id);
 
   let initialTracks = undefined;
   let initialSetName = undefined;
@@ -99,6 +101,7 @@ export default async function PlayPage({ searchParams }: PlayPageProps) {
       initialTransition={initialTransition}
       initialCutMode={initialCutMode}
       demoMode={demoMode}
+      initialSetSlug={initialSetSlug}
       initialPlannedTracks={initialTracks}
       initialSetName={initialSetName}
       initialEnergyCurve={initialEnergyCurve}

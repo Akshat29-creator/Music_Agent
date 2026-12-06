@@ -109,17 +109,33 @@ export function DualDeckConsole({
   const [providerMode, setProviderMode] = useState<"youtube" | "spotify">(
     "youtube"
   );
-  const [sessionId] = useState<string>(() =>
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : `sess-${Date.now()}`
+  const [sessionId, setSessionId] = useState<string>("sess-pending");
+  const [setSlug, setSetSlug] = useState<string>(
+    () => initialSetSlug ?? "cueclub-live"
   );
-  const [setSlug] = useState<string>(
-    () =>
-      initialSetSlug ??
-      `cueclub-${Math.random().toString(36).slice(2, 6)}`
-  );
+  const [peakTimeLabel, setPeakTimeLabel] = useState<string>("--:--");
   const refillingRef = useRef(false);
+
+  // Initialize non-deterministic client identifiers after hydration to guarantee SSR parity
+  useEffect(() => {
+    setSessionId(
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `sess-${Date.now()}`
+    );
+    if (!initialSetSlug) {
+      setSetSlug(`cueclub-${Math.random().toString(36).slice(2, 6)}`);
+    }
+  }, [initialSetSlug]);
+
+  useEffect(() => {
+    setPeakTimeLabel(
+      new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    );
+  }, [recapOpen]);
 
   const sendTelemetry = useCallback(
     (event: "play_start" | "skip" | "replay" | "fire" | "listen_through", trackId: string, atSec: number) => {
@@ -1284,10 +1300,7 @@ export function DualDeckConsole({
         tracks={tracks}
         playedCount={snapshot.currentIndex + 1}
         fireCount={fireCount}
-        peakTimeLabel={new Date().toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
+        peakTimeLabel={peakTimeLabel}
       />
 
       {/* Dedicated Mobile (< 700px) Thumb Transport Dock */}
