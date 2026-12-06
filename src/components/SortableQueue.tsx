@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, Reorder } from "framer-motion";
-import { GripVertical, Lock, X } from "lucide-react";
+import { GripVertical, ListPlus, Lock, Play, X } from "lucide-react";
 import type { DemoTrack } from "@/lib/player/types";
 
 export interface QueueDisplayItem {
@@ -16,6 +16,8 @@ interface SortableQueueProps {
   readonly loading: boolean;
   readonly onReorderTail: (newTail: DemoTrack[]) => void;
   readonly onRemoveTailAt: (tailIndex: number) => void;
+  readonly onPlayTrackAt?: (index: number) => void;
+  readonly onCueNextAt?: (index: number) => void;
 }
 
 export function SortableQueue({
@@ -25,6 +27,8 @@ export function SortableQueue({
   loading,
   onReorderTail,
   onRemoveTailAt,
+  onPlayTrackAt,
+  onCueNextAt,
 }: SortableQueueProps) {
   const headEnd =
     cueIndex !== null && cueIndex === currentIndex + 1
@@ -63,7 +67,7 @@ export function SortableQueue({
         </h2>
         <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#b8b8cc]">
           <Lock className="h-3 w-3 text-[var(--accent-energy)]" />
-          #1 &amp; #2 locked · Drag tail to reorder
+          Click Play on any track (even mid-set) or drag to reorder
         </span>
       </div>
 
@@ -110,23 +114,45 @@ export function SortableQueue({
                   : "border-white/10 bg-[#12121d]"
               }`}
             >
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#f6f6fb]">
-                  {idx + 1}. {track.title}
-                </p>
-                <p className="text-xs text-[#b8b8cc]">
-                  {track.artist} · {track.bpm} BPM · {track.camelotKey} · Energy{" "}
-                  {track.energy}/10
-                </p>
-                {track.reason && (
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-[var(--accent-energy)]">
-                    {track.reason}
+              <div className="flex min-w-0 items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`https://i.ytimg.com/vi/${track.ytId}/default.jpg`}
+                  alt=""
+                  className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#f6f6fb]">
+                    {idx + 1}. {track.title}
                   </p>
-                )}
+                  <p className="text-xs text-[#b8b8cc]">
+                    {track.artist} · {track.bpm} BPM · {track.camelotKey} · Energy{" "}
+                    {track.energy}/10
+                  </p>
+                  {track.reason && (
+                    <p className="mt-0.5 truncate font-mono text-[11px] text-[var(--accent-energy)]">
+                      {track.reason}
+                    </p>
+                  )}
+                </div>
               </div>
-              <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] uppercase text-[#f6f6fb]">
-                {isLive ? "LIVE" : isCued ? "CUED" : "LOCKED"}
-              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {!isLive && onPlayTrackAt && (
+                  <button
+                    type="button"
+                    data-testid={`play-queue-item-${idx}`}
+                    onClick={() => onPlayTrackAt(idx)}
+                    aria-label={`Play ${track.title} now`}
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--accent-energy)]/40 bg-[var(--accent-energy)]/15 px-2.5 py-1 font-mono text-[10px] font-bold text-[#f6f6fb] hover:bg-[var(--accent-energy)]/25"
+                  >
+                    <Play className="h-3 w-3" />
+                    Play
+                  </button>
+                )}
+                <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-[11px] uppercase text-[#f6f6fb]">
+                  {isLive ? "LIVE" : isCued ? "CUED" : "LOCKED"}
+                </span>
+              </div>
             </motion.div>
           );
         })}
@@ -160,6 +186,12 @@ export function SortableQueue({
                   aria-hidden="true"
                   className="h-4 w-4 shrink-0 text-[#8a8aa3]"
                 />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`https://i.ytimg.com/vi/${item.track.ytId}/default.jpg`}
+                  alt=""
+                  className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-[#f6f6fb]">
                     {headEnd + tailIdx + 1}. {item.track.title}
@@ -190,15 +222,41 @@ export function SortableQueue({
                 </div>
               </div>
 
-              <button
-                type="button"
-                aria-label={`Remove ${item.track.title} from queue`}
-                data-testid={`remove-tail-${tailIdx}`}
-                onClick={() => onRemoveTailAt(tailIdx)}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#b8b8cc] transition-colors hover:border-rose-400/50 hover:text-rose-200"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {onPlayTrackAt && (
+                  <button
+                    type="button"
+                    aria-label={`Play ${item.track.title} right now`}
+                    data-testid={`play-queue-item-${headEnd + tailIdx}`}
+                    onClick={() => onPlayTrackAt(headEnd + tailIdx)}
+                    className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--accent-energy)]/40 bg-[var(--accent-energy)]/15 px-2.5 font-mono text-[10px] font-bold text-[#f6f6fb] hover:bg-[var(--accent-energy)]/30"
+                  >
+                    <Play className="h-3 w-3" />
+                    Play
+                  </button>
+                )}
+                {onCueNextAt && (
+                  <button
+                    type="button"
+                    aria-label={`Cue ${item.track.title} next`}
+                    data-testid={`cue-queue-item-${headEnd + tailIdx}`}
+                    onClick={() => onCueNextAt(headEnd + tailIdx)}
+                    className="inline-flex h-8 items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 font-mono text-[10px] text-[#b8b8cc] hover:border-white/30 hover:text-[#f6f6fb]"
+                  >
+                    <ListPlus className="h-3 w-3" />
+                    Next
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label={`Remove ${item.track.title} from queue`}
+                  data-testid={`remove-tail-${tailIdx}`}
+                  onClick={() => onRemoveTailAt(tailIdx)}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-[#b8b8cc] transition-colors hover:border-rose-400/50 hover:text-rose-200"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </Reorder.Item>
           ))}
         </Reorder.Group>

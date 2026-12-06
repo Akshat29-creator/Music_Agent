@@ -40,10 +40,10 @@ export function resolveAutoCutPolicy(params: AutoCutParams): AutoCutPolicy {
     return {
       cutMode: "standard",
       transitionType: "pro-blend",
-      overlapSec: 9,
-      label: "Melodic Hook (~45s)",
-      badgeText: "Auto-Cut · Melodic (~45s) · Pro Blend 9s",
-      reason: "Full melodic vocal hooks with slow 9s seamless blend",
+      overlapSec: 10,
+      label: "Melodic Phrase (~66s · 32 bars)",
+      badgeText: "Auto-Cut · 32-Bar Melodic Best Part · Pro Blend 10s",
+      reason: "Plays full chorus & verse flow smoothly before 10s harmonic blend",
     };
   }
 
@@ -61,10 +61,10 @@ export function resolveAutoCutPolicy(params: AutoCutParams): AutoCutPolicy {
     return {
       cutMode: "tight",
       transitionType: useDropSwap ? "drop-swap" : "pro-blend",
-      overlapSec: 6,
-      label: "Drop-Aligned (~24s)",
-      badgeText: `Auto-Cut · Drop-Aligned (~24s) · ${useDropSwap ? "Drop Swap 6s" : "Pro Blend 6s"}`,
-      reason: "High-tempo drop-to-drop bar-aligned cuts keep the dance floor peaking",
+      overlapSec: 7,
+      label: "Drop-Aligned (~40s · 16–20 bars)",
+      badgeText: `Auto-Cut · Best Drop Phrase · ${useDropSwap ? "Drop Swap 7s" : "Pro Blend 7s"}`,
+      reason: "Locks onto each track's peak drop/chorus for high-energy bar mixing",
     };
   }
 
@@ -73,9 +73,9 @@ export function resolveAutoCutPolicy(params: AutoCutParams): AutoCutPolicy {
       cutMode: "club",
       transitionType: "pro-blend",
       overlapSec: 8,
-      label: "Smooth Phrase (~32s)",
-      badgeText: "Auto-Cut · Phrase-Aligned (~32s) · Pro Blend 8s",
-      reason: "Balanced 32s bar-aligned vocal chorus with 8s harmonic glide",
+      label: "Phrase-Aligned (~52s · 24 bars)",
+      badgeText: "Auto-Cut · 24-Bar Chorus Phrase · Pro Blend 8s",
+      reason: "Full chorus hook phrasing synced to BPM before seamless 8s blend",
     };
   }
 
@@ -83,8 +83,8 @@ export function resolveAutoCutPolicy(params: AutoCutParams): AutoCutPolicy {
     cutMode: "club",
     transitionType: "pro-blend",
     overlapSec: 8,
-    label: "Club Phrase (~32s)",
-    badgeText: "Auto-Cut · Club Phrase (~32s) · Pro Blend 8s",
-    reason: "Club standard 32s peak phrase cut with 8s Pro Blend",
+    label: "Club Phrase (~52s · 24 bars)",
+    badgeText: "Auto-Cut · 24-Bar Peak Chorus · Pro Blend 8s",
+    reason: "Pro DJ 24-bar peak section cut with 8s equal-power crossfade",
   };
 }

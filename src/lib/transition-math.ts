@@ -97,7 +97,8 @@ export function computeDipGains(progress: number): EqualPowerGains {
 }
 
 /**
- * Snaps a hook window to 4-beat bar boundaries for the chosen Pro DJ cut mode.
+ * Snaps a hook window to 4-bar / 8-bar Pro DJ phrase boundaries (38s-68s by mood)
+ * so every song plays its complete chorus/drop organically before mixing out.
  */
 export function computeBarAlignedCutWindow(params: {
   hookStart: number;
@@ -113,23 +114,34 @@ export function computeBarAlignedCutWindow(params: {
     };
   }
 
-  const targetLen =
-    params.cutMode === "tight" ? 24 : params.cutMode === "club" ? 32 : 45;
   const barSec = params.bpm > 0 ? (60 / params.bpm) * 4 : 2;
-  const rawEnd = Math.min(
-    params.durationSec,
-    Math.max(params.hookStart + 16, Math.min(params.hookEnd, params.hookStart + targetLen))
-  );
+  const maxSafeEnd = Math.max(params.hookStart + 18, params.durationSec - 4);
+  const availableSpan = Math.max(18, maxSafeEnd - params.hookStart);
 
-  // Snap endSec to nearest 4-beat bar relative to hookStart
-  const bars = Math.max(4, Math.round((rawEnd - params.hookStart) / barSec));
+  // Target true musical phrase spans instead of choppy short snippets:
+  // tight -> ~40s (16-20 bars), club -> ~52s (24-28 bars), standard -> ~66s (32+ bars)
+  const targetLen =
+    params.cutMode === "tight" ? 40 : params.cutMode === "club" ? 52 : 66;
+  const desiredEnd = Math.min(
+    maxSafeEnd,
+    Math.max(params.hookStart + Math.min(availableSpan, targetLen), params.hookEnd)
+  );
+  // Clamp to natural target span unless explicitly shorter track
+  const balancedEnd =
+    params.cutMode === "tight"
+      ? Math.min(maxSafeEnd, params.hookStart + targetLen)
+      : Math.min(desiredEnd, params.hookStart + targetLen + 8);
+
+  // Snap to whole 4-bar musical phrases relative to hookStart for clean beat mixing
+  const rawBars = Math.max(4, Math.round((balancedEnd - params.hookStart) / barSec));
+  const phraseBars = Math.max(4, Math.round(rawBars / 4) * 4 || rawBars);
   const alignedEnd = Math.min(
-    params.durationSec,
-    Number((params.hookStart + bars * barSec).toFixed(1))
+    maxSafeEnd,
+    Number((params.hookStart + phraseBars * barSec).toFixed(1))
   );
 
   return {
     startSec: params.hookStart,
-    endSec: Math.max(params.hookStart + 14, alignedEnd),
+    endSec: Math.max(params.hookStart + Math.min(availableSpan, 24), alignedEnd),
   };
 }

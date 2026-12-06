@@ -344,4 +344,19 @@ describe("TransitionEngine", () => {
 
     engine.destroy();
   });
+
+  it("jumps cleanly to any mid-playlist track via playTrackAt", async () => {
+    const provider = new FakePlayerProvider();
+    const scheduler = new FakeScheduler();
+    const engine = new TransitionEngine({ provider, scheduler });
+    engine.setTransitionType("beat-cut");
+
+    await engine.startSet(makeTracks(), 0);
+    await engine.playTrackAt(2);
+
+    expect(engine.getSnapshot().currentIndex).toBe(2);
+    expect(provider.cueCalls.some((c) => c.videoId === "vid-3")).toBe(true);
+
+    engine.destroy();
+  });
 });

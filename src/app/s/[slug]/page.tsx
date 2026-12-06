@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DualDeckConsole } from "@/components/DualDeckConsole";
 import { getSetBySlug } from "@/lib/db/sets-repo";
+import { getLanOrigin } from "@/lib/net/host-origin";
 
 interface SetSharePageProps {
   params: Promise<{ slug: string }>;
@@ -41,6 +42,7 @@ export default async function SetSharePage({
       lane={lane}
       initialSetSlug={slug}
       initialSavedSet={saved}
+      lanOrigin={getLanOrigin()}
     />
   );
 }

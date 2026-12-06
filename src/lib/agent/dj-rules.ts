@@ -193,12 +193,18 @@ export function buildRuleCompliantPlan(
 
       if (prevTrack) {
         if (isBpmCompatible(prevTrack.bpm, cand.bpm)) {
-          score += 5;
+          score += 6;
           rules.push("BPM ±12%");
+        } else {
+          // Discourage jarring tempo drops/spikes when smoother BPM step options exist
+          score -= 8;
         }
         if (isCamelotCompatible(prevTrack.camelotKey, cand.camelotKey)) {
-          score += 4;
+          score += 5;
           rules.push("Camelot ±1");
+        }
+        if (artistSame && pool.length > 4) {
+          score -= 14;
         }
         if (cand.id === prevTrack.id && pool.length > 1) {
           score -= 25;

@@ -164,5 +164,11 @@ test.describe("Dual-deck YouTube engine", () => {
       { timeout: 5000 }
     );
     await expect(page.getByRole("heading", { name: "Brown Munde" })).toBeVisible();
+
+    // Jump straight to a mid-playlist track ("Lover" at index 4) via queue Play button
+    await page.getByTestId("play-queue-item-4").click();
+    await expect(page.getByRole("heading", { name: "Lover" })).toBeVisible({
+      timeout: 5000,
+    });
   });
 });

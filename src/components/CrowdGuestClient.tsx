@@ -180,14 +180,40 @@ export function CrowdGuestClient({
           />
         </div>
 
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search catalog songs..."
-          aria-label="Search songs to request"
-          className="mt-3 w-full rounded-xl border border-white/10 bg-[#161624] px-3.5 py-2.5 text-sm text-[#f6f6fb] placeholder:text-[#8a8aa3]"
-        />
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search any song or artist..."
+            aria-label="Search songs to request"
+            className="flex-1 rounded-xl border border-white/10 bg-[#161624] px-3.5 py-2.5 text-sm text-[#f6f6fb] placeholder:text-[#8a8aa3]"
+          />
+          {search.trim().length >= 2 && (
+            <button
+              type="button"
+              data-testid="custom-crowd-request-btn"
+              disabled={busyId === "custom"}
+              onClick={async () => {
+                setBusyId("custom");
+                await sendAction({
+                  action: "custom_request",
+                  query: search.trim(),
+                  guestName: guestName || "Guest",
+                  dedication: dedication || null,
+                });
+                setNotice(`Sent "${search.trim()}" to the DJ!`);
+                setSearch("");
+                setDedication("");
+                setBusyId(null);
+              }}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[var(--accent-energy)]/50 bg-[var(--accent-energy)]/15 px-4 py-2.5 text-xs font-bold text-[#f6f6fb]"
+            >
+              <Send className="h-3.5 w-3.5 text-[var(--accent-energy)]" />
+              Send &ldquo;{search.trim().slice(0, 18)}&rdquo;
+            </button>
+          )}
+        </div>
 
         {notice && (
           <p className="mt-2 font-mono text-xs text-[var(--accent-energy)]">
@@ -195,19 +221,27 @@ export function CrowdGuestClient({
           </p>
         )}
 
-        <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1">
-          {filteredCatalog.map((track) => (
+        <ul className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
+          {filteredCatalog.slice(0, 100).map((track) => (
             <li
               key={track.id}
               className="flex items-center justify-between gap-3 rounded-2xl border border-white/8 bg-[#12121d] px-3.5 py-2.5"
             >
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#f6f6fb]">
-                  {track.title}
-                </p>
-                <p className="truncate text-xs text-[#b8b8cc]">
-                  {track.artist} · {track.lang}
-                </p>
+              <div className="flex min-w-0 items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`https://i.ytimg.com/vi/${track.ytId}/default.jpg`}
+                  alt=""
+                  className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#f6f6fb]">
+                    {track.title}
+                  </p>
+                  <p className="truncate text-xs text-[#b8b8cc]">
+                    {track.artist} · {track.lang}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

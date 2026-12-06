@@ -18,7 +18,7 @@ test("DJ Agent plans 30 tracks, handles dedication + Peak now, and preserves liv
 
   // Clicking Mood / Function immediately updates playlist, Auto-Cut policy, and URL
   await page.getByTestId("console-mood-baraat").click();
-  await expect(page.getByTestId("auto-cut-badge")).toContainText(/Drop-Aligned/i, {
+  await expect(page.getByTestId("auto-cut-badge")).toContainText(/Best Drop Phrase/i, {
     timeout: 10_000,
   });
   await expect(page).toHaveURL(/mood=baraat/);

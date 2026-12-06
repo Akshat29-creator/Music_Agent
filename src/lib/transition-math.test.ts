@@ -59,16 +59,26 @@ describe("Pro DJ blend & bar-aligned cutter", () => {
     expect(computeProBlendGains(1).inGain).toBeCloseTo(1, 4);
   });
 
-  it("snaps tight & club cuts to 4-beat bar boundaries", () => {
-    // 120 BPM => 1 bar = 2.0s; tight 24s from 40s => 64s (12 bars)
+  it("snaps tight & club cuts to 4-bar Pro DJ phrase boundaries (38s-68s)", () => {
+    // 120 BPM => 1 bar = 2.0s; tight targets ~40s (20 bars) from 40s => 80s
     const tight = computeBarAlignedCutWindow({
       hookStart: 40,
-      hookEnd: 85,
+      hookEnd: 92,
       bpm: 120,
       cutMode: "tight",
       durationSec: 215,
     });
     expect(tight.startSec).toBe(40);
-    expect(tight.endSec).toBe(64);
+    expect(tight.endSec).toBe(80);
+
+    // club targets ~52s (24 bars = 48s or 28 bars = 56s)
+    const club = computeBarAlignedCutWindow({
+      hookStart: 40,
+      hookEnd: 96,
+      bpm: 120,
+      cutMode: "club",
+      durationSec: 215,
+    });
+    expect(club.endSec).toBeGreaterThanOrEqual(84);
   });
 });

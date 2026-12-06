@@ -14,6 +14,7 @@ test("Crowd Mode guest request -> host approve -> Party Screen TV mode -> Recap 
     .getAttribute("href");
   expect(crowdHref).toMatch(/^\/crowd\//);
   const slug = crowdHref!.replace("/crowd/", "");
+  await expect(page.getByTestId("crowd-qr-url")).toBeVisible();
 
   // Guest opens Crowd Mode (no signup)
   await page.goto(crowdHref!);

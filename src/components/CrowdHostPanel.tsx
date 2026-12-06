@@ -9,35 +9,82 @@ import type { CrowdRequest } from "@/lib/db/sets-repo";
 interface CrowdHostPanelProps {
   readonly setSlug: string;
   readonly lane: string;
+  readonly lanOrigin?: string | null;
   readonly onApproveRequest: (req: CrowdRequest) => void;
   readonly onOpenRecap: () => void;
+  readonly onSyncCrowdCounts?: (fireCount: number, skipVotes: number) => void;
 }
 
 export function CrowdHostPanel({
   setSlug,
   lane,
+  lanOrigin = null,
   onApproveRequest,
   onOpenRecap,
+  onSyncCrowdCounts,
 }: CrowdHostPanelProps) {
   const [requests, setRequests] = useState<CrowdRequest[]>([]);
   const [qrUrl, setQrUrl] = useState<string>("");
+  const [scanUrl, setScanUrl] = useState<string>("");
+  const [autoAccept, setAutoAccept] = useState<boolean>(false);
   const [copied, setCopied] = useState(false);
+
+  const handleModerate = useCallback(
+    async (req: CrowdRequest, status: "approved" | "rejected") => {
+      const res = await fetch("/api/crowd", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId: req.id, status }),
+      });
+      if (res.ok && status === "approved") {
+        onApproveRequest(req);
+      }
+    },
+    [onApproveRequest]
+  );
 
   const pollRequests = useCallback(async () => {
     if (!setSlug) return;
     try {
       const res = await fetch(`/api/crowd?slug=${encodeURIComponent(setSlug)}`);
       if (!res.ok) return;
-      const data = (await res.json()) as { requests?: CrowdRequest[] };
-      if (data.requests) setRequests(data.requests);
+      const data = (await res.json()) as {
+        set?: { fireCount?: number; skipVotes?: number } | null;
+        requests?: CrowdRequest[];
+      };
+      if (data.set && onSyncCrowdCounts) {
+        onSyncCrowdCounts(data.set.fireCount ?? 0, data.set.skipVotes ?? 0);
+      }
+      if (data.requests) {
+        setRequests(data.requests);
+        if (autoAccept) {
+          const pending = data.requests.filter((r) => r.status === "pending");
+          for (const req of pending) {
+            await handleModerate(req, "approved");
+          }
+          if (pending.length > 0) {
+            const refreshed = await fetch(`/api/crowd?slug=${encodeURIComponent(setSlug)}`);
+            if (refreshed.ok) {
+              const rData = (await refreshed.json()) as { requests?: CrowdRequest[] };
+              if (rData.requests) setRequests(rData.requests);
+            }
+          }
+        }
+      }
     } catch {
       // Ignore transient poll errors
     }
-  }, [setSlug]);
+  }, [autoAccept, handleModerate, onSyncCrowdCounts, setSlug]);
 
   useEffect(() => {
     if (!setSlug || typeof window === "undefined") return;
-    const crowdUrl = `${window.location.origin}/crowd/${setSlug}`;
+    const isLocalHost =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    const resolvedBase =
+      isLocalHost && lanOrigin ? lanOrigin : window.location.origin;
+    const crowdUrl = `${resolvedBase}/crowd/${setSlug}`;
+    setScanUrl(crowdUrl);
     void QRCode.toDataURL(crowdUrl, {
       margin: 1,
       width: 140,
@@ -45,26 +92,9 @@ export function CrowdHostPanel({
     }).then(setQrUrl);
 
     void pollRequests();
-    const timer = setInterval(() => void pollRequests(), 4000);
+    const timer = setInterval(() => void pollRequests(), 2500);
     return () => clearInterval(timer);
-  }, [pollRequests, setSlug]);
-
-  const handleModerate = async (
-    req: CrowdRequest,
-    status: "approved" | "rejected"
-  ) => {
-    const res = await fetch("/api/crowd", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ requestId: req.id, status }),
-    });
-    if (res.ok) {
-      if (status === "approved") {
-        onApproveRequest(req);
-      }
-      await pollRequests();
-    }
-  };
+  }, [lanOrigin, pollRequests, setSlug]);
 
   const sharePath = `/s/${setSlug}?lane=${encodeURIComponent(lane)}`;
   const pendingRequests = requests.filter((r) => r.status === "pending");
@@ -144,15 +174,38 @@ export function CrowdHostPanel({
           ) : (
             <div className="h-32 w-32 animate-pulse rounded-xl bg-white/10" />
           )}
-          <span className="mt-2 font-mono text-[10px] text-[#b8b8cc]">
-            Scan for Crowd Mode
-          </span>
-        </div>
+            <span className="mt-2 font-mono text-[10px] text-[#f6f6fb]">
+              Scan to Send Songs
+            </span>
+            {scanUrl && (
+              <span
+                data-testid="crowd-qr-url"
+                className="mt-1 max-w-[145px] truncate font-mono text-[9px] text-[var(--accent-energy)]"
+                title={scanUrl}
+              >
+                {scanUrl.replace(/^https?:\/\//, "")}
+              </span>
+            )}
+          </div>
 
         <div className="rounded-2xl border border-white/10 bg-[#12121d] p-4">
-          <h3 className="font-mono text-xs uppercase tracking-widest text-[#b8b8cc]">
-            Incoming Guest Requests
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-mono text-xs uppercase tracking-widest text-[#b8b8cc]">
+              Incoming Guest Requests
+            </h3>
+            <button
+              type="button"
+              data-testid="toggle-auto-accept-crowd"
+              onClick={() => setAutoAccept((prev) => !prev)}
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] ${
+                autoAccept
+                  ? "border-emerald-400/50 bg-emerald-500/15 font-bold text-emerald-200"
+                  : "border-white/15 bg-white/5 text-[#b8b8cc]"
+              }`}
+            >
+              Auto-Queue QR: {autoAccept ? "ON" : "OFF"}
+            </button>
+          </div>
           <ul data-testid="host-requests-list" className="mt-3 space-y-2">
             {requests.length === 0 ? (
               <li className="text-xs text-[#8a8aa3]">
@@ -179,7 +232,10 @@ export function CrowdHostPanel({
                       <button
                         type="button"
                         data-testid={`approve-req-${req.id}`}
-                        onClick={() => void handleModerate(req, "approved")}
+                        onClick={async () => {
+                          await handleModerate(req, "approved");
+                          await pollRequests();
+                        }}
                         className="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-3 py-1 text-xs font-bold text-[#07070b]"
                       >
                         <Check className="h-3.5 w-3.5" />
@@ -188,7 +244,10 @@ export function CrowdHostPanel({
                       <button
                         type="button"
                         data-testid={`reject-req-${req.id}`}
-                        onClick={() => void handleModerate(req, "rejected")}
+                        onClick={async () => {
+                          await handleModerate(req, "rejected");
+                          await pollRequests();
+                        }}
                         className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-xs text-[#b8b8cc]"
                       >
                         <X className="h-3.5 w-3.5" />

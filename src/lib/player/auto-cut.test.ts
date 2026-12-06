@@ -6,17 +6,17 @@ describe("resolveAutoCutPolicy (automatic DJ cut & blend by mood)", () => {
     const baraat = resolveAutoCutPolicy({ moodId: "baraat", energyBand: "bangers" });
     expect(baraat.cutMode).toBe("tight");
     expect(baraat.transitionType).toBe("drop-swap");
-    expect(baraat.overlapSec).toBe(6);
+    expect(baraat.overlapSec).toBe(7);
 
     const bangers = resolveAutoCutPolicy({ moodId: "house-party", energyBand: "bangers" });
     expect(bangers.cutMode).toBe("tight");
   });
 
-  it("picks lush 45s melodic standard cuts with slow 9s blend for chill moods", () => {
+  it("picks lush 32-bar melodic standard cuts with slow 10s blend for chill moods", () => {
     const chill = resolveAutoCutPolicy({ moodId: "chill-dinner", energyBand: "chill" });
     expect(chill.cutMode).toBe("standard");
     expect(chill.transitionType).toBe("pro-blend");
-    expect(chill.overlapSec).toBe(9);
+    expect(chill.overlapSec).toBe(10);
   });
 
   it("picks phrase-aligned 32s pro-blend cuts for Mehendi, Cocktail & Sangeet", () => {

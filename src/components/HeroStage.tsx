@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Flame, Sparkles } from "lucide-react";
+import { Flame, Pause, Play, Sparkles } from "lucide-react";
 import { getEnergyAccent } from "@/lib/design-tokens";
 import { triggerHaptic } from "@/lib/haptics";
 import type { DemoTrack } from "@/lib/player/types";
@@ -15,6 +15,8 @@ interface HeroStageProps {
   readonly liveTimeSec: number;
   readonly fireCount: number;
   readonly onFire: () => void;
+  readonly onTogglePlay?: () => void;
+  readonly onSeekSec?: (seconds: number) => void;
 }
 
 export function HeroStage({
@@ -25,6 +27,8 @@ export function HeroStage({
   liveTimeSec,
   fireCount,
   onFire,
+  onTogglePlay,
+  onSeekSec,
 }: HeroStageProps) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
@@ -132,6 +136,18 @@ export function HeroStage({
               <div className="absolute inset-0 m-auto h-5 w-5 rounded-full border border-white/30 bg-[#07070b]" />
             </motion.div>
           </AnimatePresence>
+
+          {onTogglePlay && (
+            <button
+              type="button"
+              onClick={onTogglePlay}
+              aria-label={isPlaying ? "Pause playback" : "Play set"}
+              data-testid="vinyl-play-toggle"
+              className="absolute inset-0 z-20 m-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#07070b]/75 text-[#f6f6fb] opacity-0 backdrop-blur transition-opacity hover:opacity-100 focus:opacity-100"
+            >
+              {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+            </button>
+          )}
         </div>
 
         {/* Track Telemetry + Confidence Heat Timeline + Up Next Morph Preview */}
@@ -209,18 +225,34 @@ export function HeroStage({
             </div>
           </div>
 
-          {/* Hook Window Timeline with Confidence Heat Gradient */}
+          {/* Interactive Hook Window Timeline (click anywhere to seek) */}
           <div>
             <div className="flex justify-between font-mono text-[11px] text-[#b8b8cc]">
               <span>
                 Playhead {Math.floor(liveTimeSec)}s / {liveTrack.durationSec}s
               </span>
               <span>
-                Hook {liveTrack.hook.startSec}s–{liveTrack.hook.endSec}s ·{" "}
+                Best Part {liveTrack.hook.startSec}s–{liveTrack.hook.endSec}s ·{" "}
                 {confPct}% confidence
               </span>
             </div>
-            <div className="relative mt-2 h-3 w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              role={onSeekSec ? "slider" : undefined}
+              aria-label="Seek within current track"
+              aria-valuemin={0}
+              aria-valuemax={liveTrack.durationSec}
+              aria-valuenow={Math.round(liveTimeSec)}
+              tabIndex={onSeekSec ? 0 : undefined}
+              onClick={(e) => {
+                if (!onSeekSec) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+                onSeekSec(Math.round(ratio * duration));
+              }}
+              className={`relative mt-2 h-3.5 w-full overflow-hidden rounded-full bg-white/10 ${
+                onSeekSec ? "cursor-pointer" : ""
+              }`}
+            >
               {/* Hook confidence heat highlight */}
               <div
                 aria-hidden="true"

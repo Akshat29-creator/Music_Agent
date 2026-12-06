@@ -1,0 +1,64 @@
+services:
+  cueclub-postgres:
+    image: pgvector/pgvector:pg16
+    container_name: cueclub-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cueclub
+      POSTGRES_PASSWORD: cueclub_local_dev
+      POSTGRES_DB: cueclub
+    ports:
+      - "5433:5432"
+    volumes:
+      - cueclub_pgdata:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cueclub -d cueclub"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  cueclub-redis:
+    image: redis:7-alpine
+    container_name: cueclub-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - cueclub_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  cueclub-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cueclub-web
+    restart: unless-stopped
+    env_file:
+      - .env.local
+    environment:
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      OLLAMA_BASE_URL: "http://host.docker.internal:11434"
+      REDIS_URL: "redis://cueclub-redis:6379"
+      LOCAL_PG_URL: "postgresql://cueclub:cueclub_local_dev@cueclub-postgres:5432/cueclub"
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      cueclub-postgres:
+        condition: service_healthy
+      cueclub-redis:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+
+volumes:
+  cueclub_pgdata:
+  cueclub_redisdata:

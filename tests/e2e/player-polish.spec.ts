@@ -27,6 +27,8 @@ test("HeroStage BPM pulse, Fire button, queue removal, and DevPanel work", async
     page.getByRole("heading", { name: /Live Set Queue \(4 tracks\)/i })
   ).toBeVisible();
 
+  await expect(page.getByTestId("play-queue-item-2")).toBeVisible();
+
   await page.getByTestId("dev-panel-toggle").click();
   await expect(page.getByTestId("dev-panel-body")).toContainText(
     /--bpm-pulse-ms: 556ms/i

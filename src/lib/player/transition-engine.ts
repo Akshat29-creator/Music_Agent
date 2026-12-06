@@ -250,6 +250,91 @@ export class TransitionEngine {
     await this.startSet(this.queue, prevIdx);
   }
 
+  /**
+   * Jump or smoothly blend directly to any track in the playlist (even mid-queue).
+   */
+  async playTrackAt(index: number): Promise<void> {
+    if (this.queue.length === 0 || index < 0 || index >= this.queue.length) {
+      return;
+    }
+    if (index === this.currentIndex && this.status === "playing") {
+      return;
+    }
+
+    this.scheduler.cancel();
+    if (
+      this.status === "idle" ||
+      this.status === "paused" ||
+      this.status === "error" ||
+      this.status === "blending"
+    ) {
+      await this.startSet(this.queue, index);
+      return;
+    }
+
+    const chosenTrack = this.queue[index]!;
+    this.cueIndex = index;
+    this.cueReady = false;
+    this.emitSnapshot();
+
+    const ok = await this.cueTrackWithFallback(this.cueDeck, chosenTrack);
+    if (!ok) {
+      await this.startSet(this.queue, index);
+      return;
+    }
+
+    this.cueReady = true;
+    const quickBlendMs =
+      this.transitionType === "beat-cut"
+        ? 0
+        : Math.min(4000, this.overlapSec * 1000);
+    await this.executeTransition(quickBlendMs);
+  }
+
+  /**
+   * Moves any track in the queue right behind LIVE and queues it on Deck B.
+   */
+  async cueTrackNext(index: number): Promise<DemoTrack[]> {
+    if (
+      this.queue.length <= 1 ||
+      index < 0 ||
+      index >= this.queue.length ||
+      index === this.currentIndex
+    ) {
+      return [...this.queue];
+    }
+
+    const selected = this.queue[index]!;
+    const remaining = this.queue.filter((_, idx) => idx !== index);
+    const liveNewIdx = remaining.findIndex(
+      (t, idx) => t.id === this.queue[this.currentIndex]?.id && idx <= this.currentIndex
+    );
+    const insertPos = (liveNewIdx >= 0 ? liveNewIdx : this.currentIndex) + 1;
+    remaining.splice(insertPos, 0, selected);
+
+    this.queue = remaining;
+    this.currentIndex = liveNewIdx >= 0 ? liveNewIdx : this.currentIndex;
+    this.cueIndex = null;
+    this.cueReady = false;
+    this.log(`Moved "${selected.title}" up next on Deck ${this.cueDeck}`);
+    this.emitSnapshot();
+
+    if (this.status === "playing" || this.status === "ad_holding") {
+      void this.preCueNextTrack();
+    }
+    return [...this.queue];
+  }
+
+  async seekLiveTo(seconds: number): Promise<void> {
+    const track = this.queue[this.currentIndex];
+    if (!track || this.status === "idle") return;
+    const clamped = Math.max(0, Math.min(seconds, track.durationSec - 4));
+    await this.provider.seekTo(this.liveDeck, clamped);
+    this.liveTimeSec = clamped;
+    this.rescheduleFromCurrentTime();
+    this.emitSnapshot();
+  }
+
   setTransitionType(type: TransitionType): void {
     this.transitionType = type;
     this.rescheduleFromCurrentTime();
@@ -414,10 +499,6 @@ export class TransitionEngine {
   private getEffectiveCutEndSec(track: DemoTrack): number {
     if (this.playFullSong || this.cutMode === "full") {
       return track.durationSec;
-    }
-    // Preserve exact hook.endSec when cutMode is standard or track already uses custom shorter hook
-    if (this.cutMode === "standard") {
-      return track.hook.endSec;
     }
     return computeBarAlignedCutWindow({
       hookStart: track.hook.startSec,
