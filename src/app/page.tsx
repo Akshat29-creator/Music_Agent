@@ -1,4 +1,4 @@
-import { LandingHero } from "@/components/LandingHero";
+import { HomeShowcase } from "@/components/HomeShowcase";
 import { LiveBlendDemo } from "@/components/LiveBlendDemo";
 import { getCatalogStats } from "@/lib/db/catalog-repo";
 import { Layers, Sliders, Users } from "lucide-react";
@@ -31,12 +31,12 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen">
-      <LandingHero catalogStats={catalogStats} />
+      <HomeShowcase catalogStats={catalogStats} />
       <LiveBlendDemo />
 
       <section
         aria-label="CueClub capabilities"
-        className="mx-auto max-w-5xl px-5 pb-24 sm:px-8"
+        className="relative z-10 mx-auto max-w-5xl px-5 pb-24 sm:px-8"
       >
         <div className="grid gap-5 md:grid-cols-3">
           {PILLARS.map((pillar) => {
@@ -44,7 +44,7 @@ export default async function HomePage() {
             return (
               <article
                 key={pillar.title}
-                className="rounded-3xl border border-white/10 bg-[#07070b]/75 p-6 backdrop-blur"
+                className="rounded-3xl border border-white/10 bg-[#07070b]/80 p-6 backdrop-blur"
               >
                 <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-[#161624]">
                   <Icon className="h-5 w-5 text-[var(--accent-energy)]" />

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Creative 3-step DJ Wizard (Occasion -> Languages -> Crowd & Mix) launches custom set on /play", async ({
+test("Showstopper Home -> Multi-Page Vibe /plan -> /plan/languages -> /plan/mix launches set on /play", async ({
   page,
 }) => {
   const consoleErrors: string[] = [];
@@ -9,13 +9,27 @@ test("Creative 3-step DJ Wizard (Occasion -> Languages -> Crowd & Mix) launches 
   });
 
   await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: /YOUR PARTY\./i })
+  ).toBeVisible();
 
+  // Interactive lighting preview right on home showcase
+  await page.getByTestId("showcase-preview-baraat").click();
+  await expect(page.getByTestId("ambient-mood-backdrop")).toHaveAttribute(
+    "data-visual-variant",
+    "baraat-fireworks"
+  );
+
+  // Navigate to Step 1 (/plan)
+  await page.getByTestId("start-selection-btn").click();
+  await expect(page).toHaveURL(/\/plan/);
   await expect(
     page.getByRole("heading", { name: /WHICH FUNCTION\?/i })
   ).toBeVisible();
 
-  // Step 1: Select MEHENDI
+  // Step 1 -> Step 2 (/plan/languages) with MEHENDI
   await page.getByTestId("mood-card-mehendi").click();
+  await expect(page).toHaveURL(/\/plan\/languages\?mood=mehendi/);
   await expect(page.getByTestId("ambient-mood-backdrop")).toHaveAttribute(
     "data-visual-variant",
     "mehendi-henna"
@@ -24,15 +38,19 @@ test("Creative 3-step DJ Wizard (Occasion -> Languages -> Crowd & Mix) launches 
     page.getByRole("heading", { name: /WHAT ARE WE PLAYING\?/i })
   ).toBeVisible();
 
-  // Step 2: Multi-select MARATHI and advance to Step 3
+  // Step 2 -> Step 3 (/plan/mix)
   await page.getByTestId("lang-card-marathi").click();
   await page.getByTestId("wizard-next-btn").click();
-
+  await expect(page).toHaveURL(/\/plan\/mix\?mood=mehendi/);
+  await expect(page.getByTestId("ambient-mood-backdrop")).toHaveAttribute(
+    "data-visual-variant",
+    "mehendi-henna"
+  );
   await expect(
     page.getByRole("heading", { name: /DIAL IN THE DJ BOOTH\./i })
   ).toBeVisible();
 
-  // Step 3: Pick Era + Trajectory and launch set
+  // Step 3: Pick Era + Trajectory and launch set on /play
   await page.getByTestId("era-card-retro").click();
   await page.getByTestId("trajectory-card-bangers").click();
   await page.getByTestId("wizard-launch-btn").click();

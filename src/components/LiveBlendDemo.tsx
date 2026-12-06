@@ -56,7 +56,7 @@ export function LiveBlendDemo() {
   return (
     <section
       aria-label="Live 20-second dual-deck blend preview"
-      className="mx-auto w-full max-w-5xl px-5 pb-20 sm:px-8"
+      className="relative z-10 mx-auto w-full max-w-5xl px-5 pb-20 sm:px-8"
     >
       <div className="rounded-3xl border border-white/10 bg-[#0e0e16]/90 p-6 backdrop-blur-xl sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">

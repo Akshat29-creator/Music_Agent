@@ -17,6 +17,13 @@
 
 Selecting a wedding function or party mood re-themes the entire lighting rig, animated celebration decorations, foreground deck pulse rings, equalizer bars, and automatic Pro DJ transition curve.
 
+### 0. Animated Home Showcase (`/`) & Vibe Selection (`/plan`)
+
+| Showstopper Home Showcase (`/`) | Step 1: Vibe & Stage Lighting Selector (`/plan`) |
+| :---: | :---: |
+| ![Home Showcase Page](docs/images/home-showcase.png) | ![Plan Vibe Selector](docs/images/plan-vibe.png) |
+| Interactive lighting preview switches mandap pillars, marigold canopies, Dhol drums, or club lasers live before launching `/plan` → `/plan/languages` → `/plan/mix`. | Overhead DMX trusses, moving spotlights, mirror disco balls, brass urlis, Charkhi sparklers, and real party scene imagery per vibe. |
+
 ### 1. Shaadi Ceremony & Baraat Consoles
 
 | Mehendi — *Henna Mandala Lounge* | Baraat — *Dhol Procession Fireworks* |
@@ -147,7 +154,10 @@ Each mood in [`src/lib/themes/mood-themes.ts`](src/lib/themes/mood-themes.ts) ca
 <summary><strong>Click to expand App Routes, API Surface & Folder Tree</strong></summary>
 
 ### Pages (`src/app/`)
-- `/` — 3-step interactive setup wizard & live 20s blend strip (`LandingHero`)
+- `/` — Animated showcase hero with live vibe lighting preview, 4 Celebration Worlds gallery & 20s blend strip (`HomeShowcase`)
+- `/plan` — Step 1: Occasion & Vibe selector (`PlanVibeStep`) with live DMX lighting, mandaps & stage obstacles
+- `/plan/languages` — Step 2: Multilingual library selector hydrated with chosen mood lighting (`PlanLanguagesStep`)
+- `/plan/mix` — Step 3: Crowd Era, Energy Curve & Auto-Cut configurator (`PlanMixStep`) launching `/play`
 - `/play` — Dual-deck AI DJ booth, interactive queue, Hook/Reviews bar, QR Crowd panel, and Dev Telemetry
 - `/s/[slug]` & `/s/[slug]/opengraph-image` — Shareable saved DJ set replay & social OG card
 - `/crowd/[slug]` — Zero-signup QR Guest Request floor (`1,184+` songs, all 8 languages, mood switcher, custom YT requests)
