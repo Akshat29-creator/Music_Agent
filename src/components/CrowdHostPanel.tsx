@@ -1,0 +1,210 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { Check, Copy, MonitorPlay, QrCode, Share2, Trophy, X } from "lucide-react";
+import QRCode from "qrcode";
+import type { CrowdRequest } from "@/lib/db/sets-repo";
+
+interface CrowdHostPanelProps {
+  readonly setSlug: string;
+  readonly lane: string;
+  readonly onApproveRequest: (req: CrowdRequest) => void;
+  readonly onOpenRecap: () => void;
+}
+
+export function CrowdHostPanel({
+  setSlug,
+  lane,
+  onApproveRequest,
+  onOpenRecap,
+}: CrowdHostPanelProps) {
+  const [requests, setRequests] = useState<CrowdRequest[]>([]);
+  const [qrUrl, setQrUrl] = useState<string>("");
+  const [copied, setCopied] = useState(false);
+
+  const pollRequests = useCallback(async () => {
+    if (!setSlug) return;
+    try {
+      const res = await fetch(`/api/crowd?slug=${encodeURIComponent(setSlug)}`);
+      if (!res.ok) return;
+      const data = (await res.json()) as { requests?: CrowdRequest[] };
+      if (data.requests) setRequests(data.requests);
+    } catch {
+      // Ignore transient poll errors
+    }
+  }, [setSlug]);
+
+  useEffect(() => {
+    if (!setSlug || typeof window === "undefined") return;
+    const crowdUrl = `${window.location.origin}/crowd/${setSlug}`;
+    void QRCode.toDataURL(crowdUrl, {
+      margin: 1,
+      width: 140,
+      color: { dark: "#07070b", light: "#f6f6fb" },
+    }).then(setQrUrl);
+
+    void pollRequests();
+    const timer = setInterval(() => void pollRequests(), 4000);
+    return () => clearInterval(timer);
+  }, [pollRequests, setSlug]);
+
+  const handleModerate = async (
+    req: CrowdRequest,
+    status: "approved" | "rejected"
+  ) => {
+    const res = await fetch("/api/crowd", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ requestId: req.id, status }),
+    });
+    if (res.ok) {
+      if (status === "approved") {
+        onApproveRequest(req);
+      }
+      await pollRequests();
+    }
+  };
+
+  const sharePath = `/s/${setSlug}?lane=${encodeURIComponent(lane)}`;
+  const pendingRequests = requests.filter((r) => r.status === "pending");
+
+  return (
+    <section
+      aria-label="Crowd Mode & Party Sharing"
+      className="mt-6 rounded-3xl border border-white/10 bg-[#0e0e16] p-6"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <QrCode className="h-5 w-5 text-[var(--accent-energy)]" />
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#f6f6fb]">
+              Crowd Mode &amp; Party Screen
+            </h2>
+            <p className="font-mono text-xs text-[#b8b8cc]">
+              Share slug: {setSlug} · {pendingRequests.length} pending requests
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-testid="copy-share-link-btn"
+            onClick={() => {
+              const full = `${window.location.origin}${sharePath}`;
+              void navigator.clipboard?.writeText(full);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1800);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-[#f6f6fb]"
+          >
+            {copied ? <Copy className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+            {copied ? "Copied Share Link" : "Copy Share Link"}
+          </button>
+
+          <Link
+            href={`/crowd/${setSlug}`}
+            data-testid="open-crowd-link"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-[#f6f6fb]"
+          >
+            Guest Crowd Page
+          </Link>
+
+          <Link
+            href={`/party/${setSlug}`}
+            data-testid="open-party-screen-link"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-[#f6f6fb]"
+          >
+            <MonitorPlay className="h-3.5 w-3.5 text-[var(--accent-energy)]" />
+            Party Screen (TV)
+          </Link>
+
+          <button
+            type="button"
+            data-testid="open-recap-btn"
+            onClick={onOpenRecap}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-energy)] px-4 py-2 text-xs font-bold text-[#07070b]"
+          >
+            <Trophy className="h-3.5 w-3.5" />
+            Recap &amp; Export
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-5 grid gap-5 md:grid-cols-[160px_1fr]">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#12121d] p-3">
+          {qrUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={qrUrl}
+              alt="QR code for guests to request songs"
+              className="h-32 w-32 rounded-xl"
+            />
+          ) : (
+            <div className="h-32 w-32 animate-pulse rounded-xl bg-white/10" />
+          )}
+          <span className="mt-2 font-mono text-[10px] text-[#b8b8cc]">
+            Scan for Crowd Mode
+          </span>
+        </div>
+
+        <div className="rounded-2xl border border-white/10 bg-[#12121d] p-4">
+          <h3 className="font-mono text-xs uppercase tracking-widest text-[#b8b8cc]">
+            Incoming Guest Requests
+          </h3>
+          <ul data-testid="host-requests-list" className="mt-3 space-y-2">
+            {requests.length === 0 ? (
+              <li className="text-xs text-[#8a8aa3]">
+                No guest requests yet. Share the QR code or /crowd/{setSlug}.
+              </li>
+            ) : (
+              requests.map((req) => (
+                <li
+                  key={req.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/8 bg-[#07070b] px-3.5 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#f6f6fb]">
+                      {req.trackTitle} — {req.trackArtist}
+                    </p>
+                    <p className="text-xs text-[#b8b8cc]">
+                      {req.guestName} · {req.votes} votes
+                      {req.dedication ? ` · "${req.dedication}"` : ""}
+                    </p>
+                  </div>
+
+                  {req.status === "pending" ? (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        data-testid={`approve-req-${req.id}`}
+                        onClick={() => void handleModerate(req, "approved")}
+                        className="inline-flex items-center gap-1 rounded-full bg-emerald-400 px-3 py-1 text-xs font-bold text-[#07070b]"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        data-testid={`reject-req-${req.id}`}
+                        onClick={() => void handleModerate(req, "rejected")}
+                        className="inline-flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-xs text-[#b8b8cc]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="font-mono text-xs uppercase text-[var(--accent-energy)]">
+                      {req.status}
+                    </span>
+                  )}
+                </li>
+              ))
+            )}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}

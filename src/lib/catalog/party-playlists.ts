@@ -1,0 +1,215 @@
+import { computeFallbackHook } from "@/lib/player/types";
+import type { CatalogTrack } from "./seed-importer";
+
+interface PlaylistSeedItem {
+  readonly title: string;
+  readonly artist: string;
+  readonly year: number;
+  readonly lang: "punjabi" | "hindi";
+  readonly moods: readonly string[];
+  readonly tags: readonly string[];
+  readonly bpm: number;
+  readonly camelotKey: string;
+  readonly energy: number;
+  readonly ytId: string;
+  readonly altYtIds: readonly string[];
+  readonly durationSec: number;
+}
+
+const VERIFIED_PLAYLIST_ITEMS: readonly PlaylistSeedItem[] = [
+  {
+    title: "Kala Chashma",
+    artist: "Badshah & Neha Kakkar",
+    year: 2016,
+    lang: "hindi",
+    moods: ["party", "dance"],
+    tags: ["diwali", "sangeet", "wedding", "aunty-safe"],
+    bpm: 114,
+    camelotKey: "9A",
+    energy: 9,
+    ytId: "k4yXQkG2s1E",
+    altYtIds: ["ph4i-C8UC1w"],
+    durationSec: 174,
+  },
+  {
+    title: "Gallan Goodiyaan",
+    artist: "Yashita Sharma & Shankar Mahadevan",
+    year: 2015,
+    lang: "hindi",
+    moods: ["party", "dance", "wedding"],
+    tags: ["diwali", "sangeet", "wedding", "aunty-safe"],
+    bpm: 124,
+    camelotKey: "10B",
+    energy: 9,
+    ytId: "jCEdTq3j-0U",
+    altYtIds: ["FLz2eQtI_1w"],
+    durationSec: 279,
+  },
+  {
+    title: "Badtameez Dil",
+    artist: "Benny Dayal & Pritam",
+    year: 2013,
+    lang: "hindi",
+    moods: ["party", "dance"],
+    tags: ["diwali", "sangeet", "hostel", "aunty-safe"],
+    bpm: 128,
+    camelotKey: "10A",
+    energy: 9,
+    ytId: "II2EO3Nw4m0",
+    altYtIds: ["B9CGEsexO24"],
+    durationSec: 271,
+  },
+  {
+    title: "London Thumakda",
+    artist: "Labh Janjua & Neha Kakkar",
+    year: 2014,
+    lang: "hindi",
+    moods: ["wedding", "dance"],
+    tags: ["diwali", "sangeet", "wedding", "aunty-safe"],
+    bpm: 122,
+    camelotKey: "9B",
+    energy: 9,
+    ytId: "udra3Mfw2oo",
+    altYtIds: ["OqlQ5eVxbX0"],
+    durationSec: 215,
+  },
+  {
+    title: "Tauba Tauba",
+    artist: "Karan Aujla",
+    year: 2024,
+    lang: "punjabi",
+    moods: ["party", "dance"],
+    tags: ["diwali", "club", "hostel"],
+    bpm: 108,
+    camelotKey: "8A",
+    energy: 9,
+    ytId: "LK7-_dgAVQE",
+    altYtIds: ["uTuchIYZdbM"],
+    durationSec: 222,
+  },
+  {
+    title: "Softly",
+    artist: "Karan Aujla",
+    year: 2023,
+    lang: "punjabi",
+    moods: ["party", "chill"],
+    tags: ["road-trip", "chill", "hostel"],
+    bpm: 96,
+    camelotKey: "7A",
+    energy: 6,
+    ytId: "cWMxCE2HTag",
+    altYtIds: ["-Chif1XK2e8"],
+    durationSec: 171,
+  },
+  {
+    title: "Amplifier",
+    artist: "Imran Khan",
+    year: 2009,
+    lang: "punjabi",
+    moods: ["party", "retro"],
+    tags: ["hostel", "road-trip", "late-night"],
+    bpm: 102,
+    camelotKey: "8A",
+    energy: 8,
+    ytId: "uuCFRaFWjwY",
+    altYtIds: ["_pkjkn3qZbM"],
+    durationSec: 233,
+  },
+  {
+    title: "Proper Patola",
+    artist: "Diljit Dosanjh & Badshah",
+    year: 2018,
+    lang: "punjabi",
+    moods: ["party", "dance"],
+    tags: ["diwali", "sangeet", "aunty-safe"],
+    bpm: 106,
+    camelotKey: "8B",
+    energy: 8,
+    ytId: "GVhmynWOPoM",
+    altYtIds: ["YmXJp4RtBCM"],
+    durationSec: 164,
+  },
+  {
+    title: "Kar Gayi Chull",
+    artist: "Badshah & Fazilpuria",
+    year: 2016,
+    lang: "hindi",
+    moods: ["party", "dance"],
+    tags: ["hostel", "sangeet", "aunty-safe"],
+    bpm: 120,
+    camelotKey: "9A",
+    energy: 9,
+    ytId: "NTHz9ephYTw",
+    altYtIds: ["iwlUeXLPvf0"],
+    durationSec: 143,
+  },
+  {
+    title: "Bom Diggy Diggy",
+    artist: "Zack Knight & Jasmin Walia",
+    year: 2018,
+    lang: "hindi",
+    moods: ["party", "dance"],
+    tags: ["club", "hostel", "late-night"],
+    bpm: 104,
+    camelotKey: "8A",
+    energy: 8,
+    ytId: "yIIGQB6EMAM",
+    altYtIds: ["lEgTtQFMjWw"],
+    durationSec: 202,
+  },
+  {
+    title: "Nagada Sang Dhol",
+    artist: "Shreya Ghoshal & Osman Mir",
+    year: 2013,
+    lang: "hindi",
+    moods: ["dance", "wedding"],
+    tags: ["garba", "sangeet", "wedding", "diwali", "aunty-safe"],
+    bpm: 132,
+    camelotKey: "11A",
+    energy: 10,
+    ytId: "3X7x4Ye-tqo",
+    altYtIds: ["vK5E_aeBGYA"],
+    durationSec: 271,
+  },
+  {
+    title: "295",
+    artist: "Sidhu Moose Wala",
+    year: 2021,
+    lang: "punjabi",
+    moods: ["gym", "party"],
+    tags: ["gym", "hostel", "road-trip"],
+    bpm: 94,
+    camelotKey: "7A",
+    energy: 8,
+    ytId: "n_FCrCQ6-bA",
+    altYtIds: ["C9OmyNRyz4E"],
+    durationSec: 273,
+  },
+];
+
+export const EXTRA_PLAYLIST_TRACKS: readonly CatalogTrack[] =
+  VERIFIED_PLAYLIST_ITEMS.map((item) => {
+    const slug = item.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+    return {
+      id: `track-${slug}`,
+      slug,
+      title: item.title,
+      artist: item.artist,
+      year: item.year,
+      lang: item.lang,
+      moods: [...item.moods],
+      tags: [...item.tags],
+      bpm: item.bpm,
+      camelotKey: item.camelotKey,
+      energy: item.energy,
+      ytId: item.ytId,
+      altYtIds: [...item.altYtIds],
+      embeddable: true,
+      versionLabel: null,
+      durationSec: item.durationSec,
+      hook: computeFallbackHook(item.durationSec),
+    };
+  });

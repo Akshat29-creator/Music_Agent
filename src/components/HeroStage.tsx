@@ -1,0 +1,249 @@
+"use client";
+
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Flame, Sparkles } from "lucide-react";
+import { getEnergyAccent } from "@/lib/design-tokens";
+import { triggerHaptic } from "@/lib/haptics";
+import type { DemoTrack } from "@/lib/player/types";
+
+interface HeroStageProps {
+  readonly liveTrack: DemoTrack;
+  readonly cueTrack: DemoTrack | null;
+  readonly isPlaying: boolean;
+  readonly isBlending: boolean;
+  readonly liveTimeSec: number;
+  readonly fireCount: number;
+  readonly onFire: () => void;
+}
+
+export function HeroStage({
+  liveTrack,
+  cueTrack,
+  isPlaying,
+  isBlending,
+  liveTimeSec,
+  fireCount,
+  onFire,
+}: HeroStageProps) {
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [imgError, setImgError] = useState<Record<string, boolean>>({});
+
+  const liveAccent = getEnergyAccent(liveTrack.energy);
+  const cueAccent = cueTrack ? getEnergyAccent(cueTrack.energy) : liveAccent;
+
+  const duration = Math.max(1, liveTrack.durationSec);
+  const hookLeftPct = (liveTrack.hook.startSec / duration) * 100;
+  const hookWidthPct = Math.max(
+    4,
+    ((liveTrack.hook.endSec - liveTrack.hook.startSec) / duration) * 100
+  );
+  const playheadRatio = Math.min(1, Math.max(0, liveTimeSec / duration));
+  const confPct = Math.round(liveTrack.hook.confidence * 100);
+
+  return (
+    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b0b12] p-5 sm:p-6">
+      {/* Subtle accent color wipe during crossfade blend */}
+      <AnimatePresence>
+        {isBlending && (
+          <motion.div
+            key="color-wipe"
+            aria-hidden="true"
+            initial={{ opacity: 0, scaleX: 0 }}
+            animate={{ opacity: 0.22, scaleX: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-none absolute inset-0 origin-left will-change-transform"
+            style={{
+              background: `linear-gradient(90deg, ${liveAccent.primary}, ${cueAccent.primary})`,
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      <div className="relative grid items-center gap-6 md:grid-cols-[200px_1fr]">
+        {/* Parallax Art + Vinyl Ring + BPM-synced Pulse */}
+        <div
+          onPointerMove={(e) => {
+            if (
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+              !window.matchMedia("(pointer: fine)").matches
+            ) {
+              return;
+            }
+            const rect = e.currentTarget.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            setTilt({ rx: -ny * 10, ry: nx * 10 });
+          }}
+          onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
+          className="relative mx-auto flex h-44 w-44 items-center justify-center will-change-transform"
+          style={{
+            transform: `perspective(700px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+            transition: "transform 180ms ease-out",
+          }}
+        >
+          {/* BPM-synced pulse ring */}
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 rounded-full border-2 border-[var(--accent-energy)]/60 will-change-transform ${
+              isPlaying ? "animate-bpm-pulse" : "opacity-25"
+            }`}
+          />
+
+          {/* Spinning vinyl ring */}
+          <div
+            aria-hidden="true"
+            className="animate-vinyl-spin absolute inset-2 rounded-full border border-white/15 bg-[radial-gradient(circle_at_center,#1e1e2e_0%,#08080e_70%)]"
+            style={{
+              animationPlayState: isPlaying ? "running" : "paused",
+            }}
+          />
+
+          {/* Shared-element layoutId cover morph */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={liveTrack.id}
+              layoutId={`cover-${liveTrack.id}`}
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 h-28 w-28 overflow-hidden rounded-full border-2 border-white/25 bg-[#161624] shadow-2xl"
+            >
+              {!imgError[liveTrack.ytId] ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`https://i.ytimg.com/vi/${liveTrack.ytId}/hqdefault.jpg`}
+                  alt={`${liveTrack.title} cover art`}
+                  onError={() =>
+                    setImgError((prev) => ({ ...prev, [liveTrack.ytId]: true }))
+                  }
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div
+                  className="flex h-full w-full items-center justify-center font-display text-2xl font-extrabold text-[#07070b]"
+                  style={{ background: liveAccent.primary }}
+                >
+                  {liveTrack.title.slice(0, 2).toUpperCase()}
+                </div>
+              )}
+              <div className="absolute inset-0 m-auto h-5 w-5 rounded-full border border-white/30 bg-[#07070b]" />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Track Telemetry + Confidence Heat Timeline + Up Next Morph Preview */}
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-xs text-[#f6f6fb]">
+                <Sparkles className="h-3 w-3 text-[var(--accent-energy)]" />
+                {Math.round(liveTrack.bpm)} BPM Pulse
+              </span>
+              {cueTrack && (
+                <motion.div
+                  key={cueTrack.id}
+                  layoutId={`upnext-${cueTrack.id}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#161624] px-3 py-1 font-mono text-xs text-[#b8b8cc]"
+                >
+                  <span>Up Next:</span>
+                  <span className="font-semibold text-[#f6f6fb]">
+                    {cueTrack.title}
+                  </span>
+                </motion.div>
+              )}
+            </div>
+
+            <motion.button
+              type="button"
+              data-testid="fire-btn"
+              whileTap={{ scale: 0.92 }}
+              onClick={() => {
+                triggerHaptic(22);
+                onFire();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3.5 py-1.5 font-mono text-xs font-bold text-amber-200 transition-transform duration-150 hover:scale-[1.04]"
+            >
+              <Flame className="h-3.5 w-3.5 text-amber-400" />
+              Fire ({fireCount})
+            </motion.button>
+          </div>
+
+          {/* Live BPM-synced Club Spectrum Bars & 4-Beat Phrase Dots */}
+          <div className="flex items-center justify-between gap-4">
+            <div
+              aria-hidden="true"
+              className="flex h-6 items-end gap-1"
+            >
+              {[0, 0.12, 0.24, 0.08, 0.3, 0.16, 0.04, 0.22].map((delay, idx) => (
+                <span
+                  key={idx}
+                  className={`w-1.5 origin-bottom rounded-full bg-[var(--accent-energy)] will-change-transform ${
+                    isPlaying ? "animate-eq-bar" : "opacity-30"
+                  }`}
+                  style={{
+                    height: "100%",
+                    animationDelay: `${delay}s`,
+                    transform: isPlaying ? undefined : "scaleY(0.25)",
+                  }}
+                />
+              ))}
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="flex items-center gap-1.5 font-mono text-[10px] text-[#8a8aa3]"
+            >
+              <span>BAR</span>
+              {[1, 2, 3, 4].map((beat) => (
+                <span
+                  key={beat}
+                  className={`h-2 w-2 rounded-full bg-[var(--accent-energy)] ${
+                    isPlaying ? "animate-bpm-pulse" : "opacity-30"
+                  }`}
+                  style={{ animationDelay: `${(beat - 1) * 0.14}s` }}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Hook Window Timeline with Confidence Heat Gradient */}
+          <div>
+            <div className="flex justify-between font-mono text-[11px] text-[#b8b8cc]">
+              <span>
+                Playhead {Math.floor(liveTimeSec)}s / {liveTrack.durationSec}s
+              </span>
+              <span>
+                Hook {liveTrack.hook.startSec}s–{liveTrack.hook.endSec}s ·{" "}
+                {confPct}% confidence
+              </span>
+            </div>
+            <div className="relative mt-2 h-3 w-full overflow-hidden rounded-full bg-white/10">
+              {/* Hook confidence heat highlight */}
+              <div
+                aria-hidden="true"
+                className="absolute top-0 bottom-0 rounded-full"
+                style={{
+                  left: `${hookLeftPct}%`,
+                  width: `${hookWidthPct}%`,
+                  background:
+                    liveTrack.hook.confidence >= 0.7
+                      ? "linear-gradient(90deg, rgba(16,185,129,0.45), rgba(34,211,238,0.65))"
+                      : "linear-gradient(90deg, rgba(245,158,11,0.35), rgba(251,113,133,0.45))",
+                }}
+              />
+              {/* Playhead progress (transform only) */}
+              <div
+                aria-hidden="true"
+                className="h-full w-full origin-left bg-[var(--accent-energy)]/80 will-change-transform"
+                style={{ transform: `scaleX(${playheadRatio})` }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
