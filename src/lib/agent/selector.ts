@@ -17,6 +17,16 @@ function getMoodPlaylistsIndex(): Record<string, string[]> {
   return cachedMoodPlaylists;
 }
 
+export function getMoodPlaylistRank(
+  trackId: string,
+  moodId?: string
+): number {
+  const moodKey = moodId?.toLowerCase();
+  if (!moodKey) return -1;
+  const list = getMoodPlaylistsIndex()[moodKey];
+  return list ? list.indexOf(trackId) : -1;
+}
+
 interface MoodProfile {
   readonly boostKeywords: readonly string[];
   readonly rejectKeywords: readonly string[];

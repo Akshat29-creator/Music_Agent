@@ -190,4 +190,58 @@ describe("conductSetPlan strict mood & energy mode compliance", () => {
     expect(tracks.every((t) => t.lang === "punjabi")).toBe(true);
     expect(tracks.every((t) => t.energy >= 7)).toBe(true);
   });
+
+  it("picks distinct curated headliners and contextual mood labels across mehendi, haldi, baraat, and after-party", async () => {
+    const baseReq = {
+      mode: "plan" as const,
+      langs: ["hindi", "punjabi", "english"],
+      era: "all" as const,
+      energyCurve: [7, 8, 8, 9, 9, 8, 8, 7],
+      targetCount: 8,
+      lockedTrackIds: [],
+      recentTrackIds: [],
+      excludeArtists: [],
+      peakNow: false,
+    };
+
+    const mehendi = await conductQuickOpeningSet({
+      ...baseReq,
+      prompt: "Mehendi daytime function",
+      lane: "hindi:wedding",
+      moodId: "mehendi",
+      energyBand: "build",
+    });
+    const haldi = await conductQuickOpeningSet({
+      ...baseReq,
+      prompt: "Haldi morning dhol",
+      lane: "punjabi:wedding",
+      moodId: "haldi",
+      energyBand: "peak",
+    });
+    const baraat = await conductQuickOpeningSet({
+      ...baseReq,
+      prompt: "Baraat procession dhol",
+      lane: "punjabi:wedding",
+      moodId: "baraat",
+      energyBand: "bangers",
+    });
+    const afterParty = await conductQuickOpeningSet({
+      ...baseReq,
+      prompt: "2am after-party EDM club",
+      lane: "english:edm",
+      moodId: "after-party",
+      energyBand: "bangers",
+    });
+
+    const openers = new Set([
+      mehendi.tracks[0]?.id,
+      haldi.tracks[0]?.id,
+      baraat.tracks[0]?.id,
+      afterParty.tracks[0]?.id,
+    ]);
+    expect(openers.size).toBe(4);
+    expect(
+      afterParty.plan.tracks.some((t) => t.reason.includes("AI-verified for BARAAT"))
+    ).toBe(false);
+  });
 });

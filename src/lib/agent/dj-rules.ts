@@ -1,6 +1,7 @@
 import type { CatalogTrack } from "@/lib/catalog/seed-importer";
 import { resolveAutoCutPolicy } from "@/lib/player/auto-cut";
 import type { PlannedTrack } from "./schemas";
+import { getMoodPlaylistRank } from "./selector";
 
 interface CamelotCoord {
   readonly num: number;
@@ -145,6 +146,7 @@ export function buildRuleCompliantPlan(
     }
   }
 
+  const seededIndexById = new Map(seededCandidates.map((t, idx) => [t.id, idx]));
   const recentSet = new Set(opts.recentTrackIds ?? []);
   const result: PlannedTrack[] = [];
   let prevTrack: CatalogTrack | null = null;
@@ -253,6 +255,16 @@ export function buildRuleCompliantPlan(
       // YouTube Music popularity & positive crowd-review quality bonus
       score += ((cand.qualityScore ?? 65) - 60) * 0.18;
 
+      // Preserve curated per-mood flagship headliners & candidate order priority
+      const moodRankIdx = getMoodPlaylistRank(cand.id, opts.moodId);
+      if (moodRankIdx >= 0 && moodRankIdx < 30) {
+        score += 18 - Math.floor(moodRankIdx / 2);
+      }
+      const orderIdx = seededIndexById.get(cand.id);
+      if (orderIdx !== undefined && orderIdx < 24) {
+        score += 10 - Math.floor(orderIdx / 3);
+      }
+
       if (score > bestScore) {
         bestScore = score;
         bestTrack = cand;
@@ -282,13 +294,20 @@ export function buildRuleCompliantPlan(
       trackEnergy: bestTrack.energy,
     });
 
+    const activeMoodLabel = (opts.moodId ?? bestTrack.moods[0] ?? "party").toUpperCase();
     const reasonParts: string[] = [];
     if (opts.peakNow && i < 3) {
       reasonParts.push(`Peak ramp ${i + 1}/3 (${bestTrack.energy}/10 energy)`);
     } else if (directives.preferAuntySafe && bestTrack.tags.includes("aunty-safe")) {
       reasonParts.push("Family & aunty-safe crowd pleaser");
     } else if (bestTrack.moodReview) {
-      reasonParts.push(bestTrack.moodReview);
+      const contextualReview = opts.moodId
+        ? bestTrack.moodReview.replace(
+            /AI-verified for [A-Z0-9-]+/i,
+            `Pro pick for ${activeMoodLabel}`
+          )
+        : bestTrack.moodReview;
+      reasonParts.push(contextualReview);
     } else if (prevTrack && isCamelotCompatible(prevTrack.camelotKey, bestTrack.camelotKey)) {
       reasonParts.push(
         `${prevTrack.camelotKey}→${bestTrack.camelotKey} Harmonic · ${bestTrack.bpm} BPM`
