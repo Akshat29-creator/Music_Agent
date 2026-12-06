@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Flame, Pause, Play, Sparkles } from "lucide-react";
 import { getEnergyAccent } from "@/lib/design-tokens";
@@ -21,7 +21,7 @@ interface HeroStageProps {
   readonly onSeekSec?: (seconds: number) => void;
 }
 
-export function HeroStage({
+function HeroStageImpl({
   liveTrack,
   cueTrack,
   isPlaying,
@@ -33,7 +33,7 @@ export function HeroStage({
   onTogglePlay,
   onSeekSec,
 }: HeroStageProps) {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const tiltRef = useRef<HTMLDivElement | null>(null);
   const [imgError, setImgError] = useState<Record<string, boolean>>({});
 
   const liveAccent = getEnergyAccent(liveTrack.energy);
@@ -124,22 +124,29 @@ export function HeroStage({
       <div className="relative grid items-center gap-6 md:grid-cols-[200px_1fr]">
         {/* Parallax Art + Vinyl Ring + BPM-synced Pulse */}
         <div
+          ref={tiltRef}
           onPointerMove={(e) => {
             if (
               window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-              !window.matchMedia("(pointer: fine)").matches
+              !window.matchMedia("(pointer: fine)").matches ||
+              !tiltRef.current
             ) {
               return;
             }
             const rect = e.currentTarget.getBoundingClientRect();
             const nx = (e.clientX - rect.left) / rect.width - 0.5;
             const ny = (e.clientY - rect.top) / rect.height - 0.5;
-            setTilt({ rx: -ny * 10, ry: nx * 10 });
+            tiltRef.current.style.transform = `perspective(700px) rotateX(${(-ny * 10).toFixed(2)}deg) rotateY(${(nx * 10).toFixed(2)}deg)`;
           }}
-          onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
-          className="relative mx-auto flex h-44 w-44 items-center justify-center will-change-transform"
+          onPointerLeave={() => {
+            if (tiltRef.current) {
+              tiltRef.current.style.transform =
+                "perspective(700px) rotateX(0deg) rotateY(0deg)";
+            }
+          }}
+          className="relative mx-auto flex h-44 w-44 items-center justify-center"
           style={{
-            transform: `perspective(700px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+            transform: "perspective(700px) rotateX(0deg) rotateY(0deg)",
             transition: "transform 180ms ease-out",
           }}
         >
@@ -373,3 +380,5 @@ export function HeroStage({
     </div>
   );
 }
+
+export const HeroStage = memo(HeroStageImpl);

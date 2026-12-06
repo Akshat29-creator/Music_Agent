@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   Check,
@@ -81,28 +81,59 @@ export function CrowdGuestClient({
     );
   }, [activeMood]);
 
-  const refreshCrowd = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/crowd?slug=${encodeURIComponent(slug)}`);
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        set: SavedSet | null;
-        requests: CrowdRequest[];
-      };
-      if (data.set) setSetState(data.set);
-      if (data.requests) setRequests(data.requests);
-    } catch {
-      // Ignore transient network errors
-    }
-  }, [slug]);
+  const refreshInFlightRef = useRef(false);
+  const lastSnapshotSigRef = useRef("");
+
+  const refreshCrowd = useCallback(
+    async (force = false) => {
+      if (refreshInFlightRef.current) return;
+      if (
+        !force &&
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      ) {
+        return;
+      }
+      refreshInFlightRef.current = true;
+      try {
+        const res = await fetch(`/api/crowd?slug=${encodeURIComponent(slug)}`);
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          set: SavedSet | null;
+          requests: CrowdRequest[];
+        };
+        const nextSig = `${data.set?.currentIndex ?? -1}:${data.set?.fireCount ?? 0}:${
+          data.set?.skipVotes ?? 0
+        }:${(data.requests ?? []).map((r) => `${r.id}:${r.status}:${r.votes}`).join("|")}`;
+        if (nextSig === lastSnapshotSigRef.current) return;
+        lastSnapshotSigRef.current = nextSig;
+        if (data.set) setSetState(data.set);
+        if (data.requests) setRequests(data.requests);
+      } catch {
+        // Ignore transient network errors
+      } finally {
+        refreshInFlightRef.current = false;
+      }
+    },
+    [slug]
+  );
 
   useEffect(() => {
-    const timer = setInterval(() => void refreshCrowd(), 4000);
+    const timer = setInterval(() => void refreshCrowd(false), 5000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        void refreshCrowd(true);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
 
     const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const sbKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     if (!sbUrl || !sbKey) {
-      return () => clearInterval(timer);
+      return () => {
+        clearInterval(timer);
+        document.removeEventListener("visibilitychange", onVisible);
+      };
     }
 
     const client = createClient(sbUrl, sbKey);
@@ -111,17 +142,18 @@ export function CrowdGuestClient({
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "requests" },
-        () => void refreshCrowd()
+        () => void refreshCrowd(true)
       )
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "sets" },
-        () => void refreshCrowd()
+        () => void refreshCrowd(true)
       )
       .subscribe();
 
     return () => {
       clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
       void client.removeChannel(channel);
     };
   }, [refreshCrowd, slug]);
@@ -173,7 +205,7 @@ export function CrowdGuestClient({
       body: JSON.stringify({ ...payload, slug }),
     });
     if (res.ok) {
-      await refreshCrowd();
+      await refreshCrowd(true);
     }
   };
 

@@ -521,3 +521,7 @@ body {
 .animate-balloon-bob {
   animation: balloonBob 7.5s ease-in-out infinite;
 }
+
+.ambient-paused * {
+  animation-play-state: paused !important;
+}

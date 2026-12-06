@@ -59,6 +59,11 @@ const LocalSetsStoreSchema = z.object({
 type LocalSetsStore = z.infer<typeof LocalSetsStoreSchema>;
 
 const LOCAL_SETS_PATH = path.join(process.cwd(), "data", "local-sets.json");
+const MAX_LOCAL_SETS = 30;
+const MAX_LOCAL_REQUESTS = 200;
+
+let cachedStore: LocalSetsStore | null = null;
+let cachedMtimeMs = -1;
 
 function getSupabaseServerClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -71,30 +76,74 @@ function getSupabaseServerClient() {
 
 async function readStore(): Promise<LocalSetsStore> {
   try {
+    const stat = await fs.stat(LOCAL_SETS_PATH);
+    if (cachedStore && stat.mtimeMs === cachedMtimeMs) {
+      return cachedStore;
+    }
     const raw = await fs.readFile(LOCAL_SETS_PATH, "utf-8");
-    return LocalSetsStoreSchema.parse(JSON.parse(raw));
+    const parsed = LocalSetsStoreSchema.parse(JSON.parse(raw));
+    cachedStore = parsed;
+    cachedMtimeMs = stat.mtimeMs;
+    return parsed;
   } catch {
     return { sets: {}, requests: [] };
   }
 }
 
+function cloneStore(store: LocalSetsStore): LocalSetsStore {
+  return {
+    sets: { ...store.sets },
+    requests: [...store.requests],
+  };
+}
+
+function pruneStore(store: LocalSetsStore, preserveSlug?: string): LocalSetsStore {
+  const requests = store.requests.slice(0, MAX_LOCAL_REQUESTS);
+  const slugsWithRequests = new Set(requests.map((r) => r.setSlug));
+  if (preserveSlug) slugsWithRequests.add(preserveSlug);
+
+  const entries = Object.entries(store.sets);
+  if (entries.length <= MAX_LOCAL_SETS) {
+    return { sets: store.sets, requests };
+  }
+
+  // Keep sets with crowd activity + most recently updated sets within budget
+  const sorted = [...entries].sort(([, a], [, b]) => {
+    const aPinned = slugsWithRequests.has(a.slug) ? 1 : 0;
+    const bPinned = slugsWithRequests.has(b.slug) ? 1 : 0;
+    if (aPinned !== bPinned) return bPinned - aPinned;
+    return b.updatedAt.localeCompare(a.updatedAt);
+  });
+
+  const keptSets: Record<string, SavedSet> = {};
+  for (const [slug, value] of sorted.slice(0, MAX_LOCAL_SETS)) {
+    keptSets[slug] = value;
+  }
+  return { sets: keptSets, requests };
+}
+
 let storeMutex: Promise<void> = Promise.resolve();
 
 async function withStoreWrite<T>(
-  mutator: (store: LocalSetsStore) => T | Promise<T>
+  mutator: (store: LocalSetsStore) => T | Promise<T>,
+  preserveSlug?: string
 ): Promise<T> {
   let result!: T;
   storeMutex = storeMutex
     .catch(() => {})
     .then(async () => {
-      const store = await readStore();
-      result = await mutator(store);
+      const current = cloneStore(await readStore());
+      result = await mutator(current);
+      const next = pruneStore(current, preserveSlug);
       await fs.mkdir(path.dirname(LOCAL_SETS_PATH), { recursive: true });
-      await fs.writeFile(
-        LOCAL_SETS_PATH,
-        JSON.stringify(store, null, 2),
-        "utf-8"
-      );
+      await fs.writeFile(LOCAL_SETS_PATH, JSON.stringify(next), "utf-8");
+      try {
+        const stat = await fs.stat(LOCAL_SETS_PATH);
+        cachedMtimeMs = stat.mtimeMs;
+      } catch {
+        cachedMtimeMs = Date.now();
+      }
+      cachedStore = next;
     });
   await storeMutex;
   return result;
@@ -147,7 +196,7 @@ export async function saveOrUpdateSet(input: {
     };
     store.sets[slug] = next;
     return next;
-  });
+  }, slug);
 
   const supabase = getSupabaseServerClient();
   if (supabase) {
@@ -255,7 +304,7 @@ export async function addCrowdRequest(input: {
     };
     store.requests.unshift(reqItem);
     return reqItem;
-  });
+  }, cleanSlug);
 }
 
 export async function upvoteCrowdRequest(requestId: string): Promise<CrowdRequest | null> {
@@ -320,5 +369,5 @@ export async function incrementCrowdReaction(
     };
     store.sets[cleanSlug] = updated;
     return updated;
-  });
+  }, cleanSlug);
 }

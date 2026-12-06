@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useEffect, useState } from "react";
 import type { MoodTheme } from "@/lib/themes/mood-themes";
 
 interface AmbientMoodBackdropProps {
@@ -7,35 +8,25 @@ interface AmbientMoodBackdropProps {
 }
 
 const PARTICLE_COORDS = [
-  { left: "4%", top: "14%", delay: "0s", size: 15 },
-  { left: "11%", top: "58%", delay: "1.2s", size: 11 },
-  { left: "18%", top: "28%", delay: "2.5s", size: 16 },
-  { left: "24%", top: "76%", delay: "0.7s", size: 12 },
-  { left: "31%", top: "18%", delay: "3.1s", size: 14 },
-  { left: "38%", top: "48%", delay: "1.8s", size: 10 },
-  { left: "44%", top: "82%", delay: "2.9s", size: 15 },
-  { left: "51%", top: "22%", delay: "0.4s", size: 13 },
-  { left: "57%", top: "64%", delay: "2.1s", size: 16 },
-  { left: "63%", top: "14%", delay: "1.5s", size: 11 },
-  { left: "69%", top: "44%", delay: "3.4s", size: 14 },
-  { left: "75%", top: "74%", delay: "0.9s", size: 12 },
-  { left: "81%", top: "26%", delay: "2.7s", size: 15 },
-  { left: "87%", top: "56%", delay: "1.1s", size: 13 },
-  { left: "93%", top: "19%", delay: "2.2s", size: 14 },
-  { left: "96%", top: "78%", delay: "3.6s", size: 11 },
-  { left: "8%", top: "84%", delay: "1.7s", size: 13 },
-  { left: "48%", top: "36%", delay: "0.2s", size: 11 },
+  { left: "6%", top: "16%", delay: "0s", size: 15 },
+  { left: "16%", top: "62%", delay: "1.4s", size: 12 },
+  { left: "26%", top: "24%", delay: "2.5s", size: 16 },
+  { left: "37%", top: "74%", delay: "0.7s", size: 12 },
+  { left: "48%", top: "18%", delay: "3.1s", size: 14 },
+  { left: "58%", top: "54%", delay: "1.9s", size: 15 },
+  { left: "69%", top: "22%", delay: "0.9s", size: 13 },
+  { left: "79%", top: "68%", delay: "2.6s", size: 15 },
+  { left: "89%", top: "28%", delay: "1.2s", size: 14 },
+  { left: "93%", top: "78%", delay: "3.3s", size: 12 },
 ] as const;
 
 const SPARKLE_COORDS = [
   { left: "12%", top: "22%", delay: "0.3s", size: 18 },
-  { left: "26%", top: "48%", delay: "1.6s", size: 14 },
-  { left: "41%", top: "19%", delay: "2.4s", size: 20 },
-  { left: "58%", top: "34%", delay: "0.9s", size: 16 },
-  { left: "74%", top: "24%", delay: "1.9s", size: 22 },
-  { left: "88%", top: "52%", delay: "2.8s", size: 15 },
-  { left: "19%", top: "72%", delay: "1.1s", size: 17 },
-  { left: "66%", top: "68%", delay: "0.5s", size: 19 },
+  { left: "34%", top: "46%", delay: "1.6s", size: 15 },
+  { left: "56%", top: "20%", delay: "2.4s", size: 20 },
+  { left: "74%", top: "32%", delay: "0.9s", size: 17 },
+  { left: "86%", top: "58%", delay: "2.8s", size: 15 },
+  { left: "21%", top: "74%", delay: "1.1s", size: 17 },
 ] as const;
 
 function HennaMandalaSvg({
@@ -213,12 +204,12 @@ function ClubDmxLightTrussRig({
         >
           {/* Can fixture */}
           <div className="mx-auto h-4 w-5 rounded-b-md border border-white/30 bg-zinc-900" />
-          {/* Volumetric spotlight beam cone */}
+          {/* Feathered spotlight beam cone without runtime CSS blur */}
           <div
-            className="mx-auto h-[82vh] w-36 opacity-25 blur-xl"
+            className="mx-auto h-[82vh] w-40 opacity-22"
             style={{
               clipPath: "polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%)",
-              background: `linear-gradient(to bottom, ${h.color}, transparent 85%)`,
+              background: `linear-gradient(to bottom, ${h.color}bb 0%, ${h.color}33 48%, transparent 88%)`,
             }}
           />
         </div>
@@ -444,7 +435,7 @@ function DiamondSparklesOverlay({
 function FairyLightJhalar({
   bulbA,
   bulbB,
-  rows = 16,
+  rows = 12,
 }: {
   readonly bulbA: string;
   readonly bulbB: string;
@@ -457,16 +448,16 @@ function FairyLightJhalar({
         return (
           <div
             key={col}
-            className="animate-toran-sway flex flex-col items-center will-change-transform"
+            className="animate-toran-sway flex flex-col items-center"
             style={{ animationDelay: `${col * 0.4}s` }}
           >
             <div className="w-px bg-white/30" style={{ height: `${dropLen}px` }} />
             <div
-              className="animate-flame-flicker h-3 w-3 rounded-full blur-[0.5px] will-change-transform"
+              className="animate-flame-flicker h-3 w-3 rounded-full"
               style={{
                 animationDelay: `${col * 0.22}s`,
                 backgroundColor: col % 2 === 0 ? bulbA : bulbB,
-                boxShadow: `0 0 16px ${col % 2 === 0 ? bulbA : bulbB}`,
+                boxShadow: `0 0 12px ${col % 2 === 0 ? bulbA : bulbB}`,
               }}
             />
           </div>
@@ -613,23 +604,23 @@ function VariantScenicOverlay({ theme }: { readonly theme: MoodTheme }) {
           <ClubDmxLightTrussRig beamA={theme.accent} beamB={theme.secondaryAccent} beamC="#c084fc" />
           <SpeakerTowerProps accent={theme.accent} secondary={theme.secondaryAccent} />
           {[
-            { top: "14%", delay: "0s", g: `${theme.accent}, ${theme.secondaryAccent}` },
-            { top: "36%", delay: "1.4s", g: `${theme.secondaryAccent}, #c084fc` },
-            { top: "62%", delay: "2.8s", g: `#c084fc, ${theme.accent}` },
-            { top: "82%", delay: "0.7s", g: `${theme.accent}, ${theme.secondaryAccent}` },
+            { top: "16%", delay: "0s", g: `${theme.accent}, ${theme.secondaryAccent}` },
+            { top: "42%", delay: "1.4s", g: `${theme.secondaryAccent}, #c084fc` },
+            { top: "70%", delay: "2.8s", g: `#c084fc, ${theme.accent}` },
           ].map((beam, idx) => (
             <div
               key={idx}
-              className="animate-laser-scan absolute -left-24 h-1.5 w-[132vw] origin-center blur-[1px] will-change-transform"
+              className="animate-laser-scan absolute -left-24 h-1.5 w-[124vw] origin-center"
               style={{
                 top: beam.top,
                 animationDelay: beam.delay,
                 background: `linear-gradient(90deg, transparent, ${beam.g}, transparent)`,
+                boxShadow: `0 0 12px ${theme.accentGlow}`,
               }}
             />
           ))}
           <div
-            className="animate-shockwave-ring absolute left-1/2 top-1/2 h-80 w-80 rounded-full border-2 will-change-transform"
+            className="animate-shockwave-ring absolute left-1/2 top-1/2 h-80 w-80 rounded-full border-2"
             style={{ borderColor: theme.accent }}
           />
           <DiamondSparklesOverlay colorA={theme.accent} colorB={theme.secondaryAccent} />
@@ -697,10 +688,10 @@ function VariantScenicOverlay({ theme }: { readonly theme: MoodTheme }) {
             {[0, 1, 2, 3, 4, 5, 6, 7].map((slot) => (
               <div key={slot} className="relative flex flex-col items-center">
                 <div
-                  className="animate-flame-flicker h-9 w-4 origin-bottom rounded-full blur-[2px] will-change-transform"
+                  className="animate-flame-flicker h-9 w-5 origin-bottom rounded-full"
                   style={{
                     animationDelay: `${slot * 0.28}s`,
-                    background: `radial-gradient(circle, #fef9c3 0%, ${theme.accent} 55%, ${theme.secondaryAccent}55 100%)`,
+                    background: `radial-gradient(circle, #fef9c3 0%, ${theme.accent}cc 45%, transparent 80%)`,
                   }}
                 />
                 <div
@@ -743,10 +734,10 @@ function VariantScenicOverlay({ theme }: { readonly theme: MoodTheme }) {
         <>
           <ClubDmxLightTrussRig beamA={theme.accent} beamB={theme.secondaryAccent} beamC={theme.accent} />
           <SpeakerTowerProps accent={theme.accent} secondary={theme.secondaryAccent} />
-          {[18, 38, 58, 78].map((pct, i) => (
+          {[22, 48, 74].map((pct, i) => (
             <div
               key={pct}
-              className="animate-streak-slide absolute h-2 w-[82vw] rounded-full opacity-45 blur-[1px] will-change-transform"
+              className="animate-streak-slide absolute h-2 w-[82vw] rounded-full opacity-45"
               style={{
                 top: `${pct}%`,
                 animationDelay: `${i * 1.1}s`,
@@ -787,19 +778,17 @@ function VariantScenicOverlay({ theme }: { readonly theme: MoodTheme }) {
           <FairyLightJhalar bulbA="#fbbf24" bulbB="#818cf8" rows={12} />
           <DiamondSparklesOverlay colorA="#fde68a" colorB={theme.accent} />
           {[
-            { left: "10%", delay: "0s" },
-            { left: "24%", delay: "0.8s" },
-            { right: "24%", delay: "1.4s" },
-            { right: "10%", delay: "0.4s" },
+            { left: "12%", delay: "0s" },
+            { right: "12%", delay: "0.7s" },
           ].map((c, idx) => (
             <div
               key={idx}
-              className="animate-flame-flicker absolute bottom-8 h-36 w-36 rounded-full opacity-35 blur-2xl will-change-transform"
+              className="animate-flame-flicker absolute bottom-6 h-44 w-44 rounded-full opacity-40"
               style={{
                 left: c.left,
                 right: c.right,
                 animationDelay: c.delay,
-                background: `radial-gradient(circle, ${idx % 2 === 0 ? theme.secondaryAccent : theme.accent}, transparent 70%)`,
+                background: `radial-gradient(circle, ${idx % 2 === 0 ? theme.secondaryAccent : theme.accent}aa 0%, transparent 70%)`,
               }}
             />
           ))}
@@ -808,7 +797,18 @@ function VariantScenicOverlay({ theme }: { readonly theme: MoodTheme }) {
   }
 }
 
-export function AmbientMoodBackdrop({ theme }: AmbientMoodBackdropProps) {
+function AmbientMoodBackdropImpl({ theme }: AmbientMoodBackdropProps) {
+  const [tabHidden, setTabHidden] = useState(false);
+
+  useEffect(() => {
+    const syncVisibility = () => {
+      setTabHidden(document.visibilityState === "hidden");
+    };
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => document.removeEventListener("visibilitychange", syncVisibility);
+  }, []);
+
   const isFloral =
     theme.visualVariant === "mehendi-henna" || theme.visualVariant === "haldi-marigolds";
   const particleAnimClass = isFloral
@@ -825,18 +825,25 @@ export function AmbientMoodBackdrop({ theme }: AmbientMoodBackdropProps) {
       aria-hidden="true"
       data-testid="ambient-mood-backdrop"
       data-visual-variant={theme.visualVariant}
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-colors duration-700"
+      className={`pointer-events-none fixed inset-0 z-0 overflow-hidden transition-colors duration-700 ${
+        tabHidden ? "ambient-paused" : ""
+      }`}
       style={{
+        contain: "strict",
         background: `linear-gradient(160deg, ${theme.bgTop} 0%, ${theme.bgBottom} 72%, #050508 100%)`,
       }}
     >
       <div
-        className="absolute -left-24 -top-24 h-96 w-96 rounded-full opacity-40 blur-3xl transition-colors duration-700"
-        style={{ background: theme.accentGlow }}
+        className="absolute -left-24 -top-24 h-96 w-96 rounded-full opacity-45"
+        style={{
+          background: `radial-gradient(circle, ${theme.accentGlow} 0%, transparent 72%)`,
+        }}
       />
       <div
-        className="absolute -bottom-32 -right-24 h-[28rem] w-[28rem] rounded-full opacity-30 blur-3xl transition-colors duration-700"
-        style={{ background: theme.accentGlow }}
+        className="absolute -bottom-32 -right-24 h-[28rem] w-[28rem] rounded-full opacity-35"
+        style={{
+          background: `radial-gradient(circle, ${theme.accentGlow} 0%, transparent 72%)`,
+        }}
       />
 
       {/* Rich per-mood lighting rigs, stage obstacles & celebration decorations */}
@@ -859,7 +866,7 @@ export function AmbientMoodBackdrop({ theme }: AmbientMoodBackdropProps) {
             <svg
               key={idx}
               viewBox="0 0 24 24"
-              className={`${particleAnimClass} absolute will-change-transform`}
+              className={`${particleAnimClass} absolute`}
               style={{
                 left: p.left,
                 top: p.top,
@@ -888,7 +895,7 @@ export function AmbientMoodBackdrop({ theme }: AmbientMoodBackdropProps) {
         return (
           <span
             key={idx}
-            className={`${particleAnimClass} absolute will-change-transform ${
+            className={`${particleAnimClass} absolute ${
               theme.particleStyle === "neon" ||
               theme.visualVariant === "houseparty-equalizer"
                 ? "rounded-sm"
@@ -904,7 +911,7 @@ export function AmbientMoodBackdrop({ theme }: AmbientMoodBackdropProps) {
                   : `${Math.max(6, p.size - 4)}px`,
               animationDelay: p.delay,
               backgroundColor: fill,
-              boxShadow: `0 0 14px ${theme.accentGlow}`,
+              boxShadow: `0 0 10px ${theme.accentGlow}`,
               opacity: 0.56,
             }}
           />
@@ -913,3 +920,5 @@ export function AmbientMoodBackdrop({ theme }: AmbientMoodBackdropProps) {
     </div>
   );
 }
+
+export const AmbientMoodBackdrop = memo(AmbientMoodBackdropImpl);

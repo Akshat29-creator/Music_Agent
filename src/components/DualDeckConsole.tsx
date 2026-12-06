@@ -124,6 +124,14 @@ export function DualDeckConsole({
   );
   const [peakTimeLabel, setPeakTimeLabel] = useState<string>("--:--");
   const refillingRef = useRef(false);
+  const liveTimeRef = useRef(0);
+  const liveTrackRef = useRef<DemoTrack | null>(null);
+  const snapshotMetaRef = useRef<{
+    status: string;
+    currentIndex: number;
+    cueIndex: number | null;
+  }>({ status: "idle", currentIndex: 0, cueIndex: null });
+  const tracksRef = useRef<readonly DemoTrack[]>([]);
 
   // Initialize non-deterministic client identifiers after hydration to guarantee SSR parity
   useEffect(() => {
@@ -181,6 +189,15 @@ export function DualDeckConsole({
   const liveTrack = tracks[snapshot.currentIndex] ?? tracks[0]!;
   const cueTrack =
     snapshot.cueIndex !== null ? tracks[snapshot.cueIndex] ?? null : null;
+
+  liveTimeRef.current = snapshot.liveTimeSec;
+  liveTrackRef.current = liveTrack;
+  snapshotMetaRef.current = {
+    status: snapshot.status,
+    currentIndex: snapshot.currentIndex,
+    cueIndex: snapshot.cueIndex,
+  };
+  tracksRef.current = tracks;
 
   const autoPolicy = resolveAutoCutPolicy({
     moodId: activeMood.id,
@@ -379,24 +396,26 @@ export function DualDeckConsole({
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
 
+      const meta = snapshotMetaRef.current;
+      const track = liveTrackRef.current;
       if (e.code === "Space") {
         e.preventDefault();
-        if (snapshot.status === "playing") {
+        if (meta.status === "playing") {
           void engineRef.current?.pause();
-        } else if (snapshot.status === "paused") {
+        } else if (meta.status === "paused") {
           void engineRef.current?.resume();
         }
-      } else if (e.code === "ArrowRight" && snapshot.status !== "idle") {
+      } else if (e.code === "ArrowRight" && meta.status !== "idle") {
         void engineRef.current?.skipNow();
-      } else if (e.key.toLowerCase() === "f") {
+      } else if (e.key.toLowerCase() === "f" && track) {
         triggerHaptic(22);
         setFireCount((c) => c + 1);
-        sendTelemetry("fire", liveTrack.id, snapshot.liveTimeSec);
+        sendTelemetry("fire", track.id, liveTimeRef.current);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [liveTrack.id, sendTelemetry, snapshot.liveTimeSec, snapshot.status]);
+  }, [sendTelemetry]);
 
   const syncUrlParams = useCallback(
     (next: {
@@ -735,6 +754,61 @@ export function DualDeckConsole({
     }
     await engine.pause();
   };
+
+  const handleSyncCrowdCounts = useCallback((crowdFire: number) => {
+    setFireCount((prev) => Math.max(prev, crowdFire));
+  }, []);
+
+  const handleOpenRecap = useCallback(() => {
+    setRecapOpen(true);
+  }, []);
+
+  const handleApproveCrowdRequest = useCallback(
+    async (req: {
+      trackTitle: string;
+      trackId: string;
+      guestName: string;
+      votes: number;
+      dedication: string | null;
+    }) => {
+      const res = await fetch(
+        `/api/catalog?search=${encodeURIComponent(req.trackTitle)}`
+      );
+      if (!res.ok) return;
+      const data = (await res.json()) as { tracks: DemoTrack[] };
+      const found =
+        data.tracks.find((t) => t.id === req.trackId) ?? data.tracks[0];
+      if (!found) return;
+
+      const meta = snapshotMetaRef.current;
+      const currentTracks = tracksRef.current;
+      const headEnd =
+        meta.cueIndex !== null && meta.cueIndex === meta.currentIndex + 1
+          ? meta.cueIndex + 1
+          : meta.currentIndex + 1;
+
+      const approvedTrack: DemoTrack = {
+        ...found,
+        reason: `Crowd request by ${req.guestName} (${req.votes} votes)`,
+      };
+      const newTail = [approvedTrack, ...currentTracks.slice(headEnd)];
+      const updated =
+        engineRef.current && engineRef.current.getQueue().length > 0
+          ? engineRef.current.updateTail(newTail)
+          : [...currentTracks.slice(0, headEnd), ...newTail];
+      setTracks(updated);
+
+      if (req.dedication) {
+        setMeta({
+          dedication: {
+            to: req.dedication,
+            message: `From ${req.guestName}`,
+          },
+        });
+      }
+    },
+    [setMeta, setTracks]
+  );
 
   const deckAVol =
     snapshot.liveDeck === "A" ? snapshot.liveVolume : snapshot.cueVolume;
@@ -1476,46 +1550,9 @@ export function DualDeckConsole({
         lane={activeLane}
         moodId={activeMood.id}
         lanOrigin={lanOrigin}
-        onSyncCrowdCounts={(crowdFire) => {
-          setFireCount((prev) => Math.max(prev, crowdFire));
-        }}
-        onOpenRecap={() => setRecapOpen(true)}
-        onApproveRequest={async (req) => {
-          const res = await fetch(
-            `/api/catalog?search=${encodeURIComponent(req.trackTitle)}`
-          );
-          if (!res.ok) return;
-          const data = (await res.json()) as { tracks: DemoTrack[] };
-          const found =
-            data.tracks.find((t) => t.id === req.trackId) ?? data.tracks[0];
-          if (!found) return;
-
-          const headEnd =
-            snapshot.cueIndex !== null &&
-            snapshot.cueIndex === snapshot.currentIndex + 1
-              ? snapshot.cueIndex + 1
-              : snapshot.currentIndex + 1;
-
-          const approvedTrack: DemoTrack = {
-            ...found,
-            reason: `Crowd request by ${req.guestName} (${req.votes} votes)`,
-          };
-          const newTail = [approvedTrack, ...tracks.slice(headEnd)];
-          const updated =
-            engineRef.current && engineRef.current.getQueue().length > 0
-              ? engineRef.current.updateTail(newTail)
-              : [...tracks.slice(0, headEnd), ...newTail];
-          setTracks(updated);
-
-          if (req.dedication) {
-            setMeta({
-              dedication: {
-                to: req.dedication,
-                message: `From ${req.guestName}`,
-              },
-            });
-          }
-        }}
+        onSyncCrowdCounts={handleSyncCrowdCounts}
+        onOpenRecap={handleOpenRecap}
+        onApproveRequest={handleApproveCrowdRequest}
       />
 
       <DevPanel

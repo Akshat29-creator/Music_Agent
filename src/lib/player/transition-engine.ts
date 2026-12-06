@@ -784,7 +784,7 @@ export class TransitionEngine {
           void this.executeTransition();
         }
       }
-    }, 250);
+    }, 500);
   }
 
   private clearStallTimer(): void {
