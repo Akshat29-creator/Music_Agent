@@ -244,3 +244,104 @@ body {
 .animate-firework-pulse {
   animation: fireworkPulse 4.5s ease-in-out infinite;
 }
+
+@keyframes toranSway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translate3d(0, 3px, 0) rotate(0.8deg);
+  }
+}
+
+@keyframes petalDrift {
+  0% {
+    transform: translate3d(-16px, -24px, 0) rotate(0deg) scale(0.92);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(22px, 46px, 0) rotate(160deg) scale(1.06);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-12px, 108px, 0) rotate(320deg) scale(0.9);
+    opacity: 0.2;
+  }
+}
+
+@keyframes skyburstBloom {
+  0%,
+  100% {
+    transform: scale(0.45) rotate(0deg);
+    opacity: 0.12;
+  }
+  45% {
+    transform: scale(1.12) rotate(22deg);
+    opacity: 0.72;
+  }
+  80% {
+    transform: scale(1.28) rotate(36deg);
+    opacity: 0.15;
+  }
+}
+
+@keyframes flickerFlame {
+  0%,
+  100% {
+    transform: scaleY(0.94) scaleX(0.98) rotate(-2deg);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scaleY(1.12) scaleX(1.04) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+@keyframes lanternFloat {
+  0%,
+  100% {
+    transform: translate3d(-10px, 16px, 0) rotate(-1.5deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(12px, -28px, 0) rotate(1.5deg);
+    opacity: 0.92;
+  }
+}
+
+@keyframes confettiDance {
+  0%,
+  100% {
+    transform: translate3d(-14px, -18px, 0) rotate(15deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(18px, 48px, 0) rotate(195deg);
+    opacity: 0.8;
+  }
+}
+
+.animate-toran-sway {
+  animation: toranSway 7s ease-in-out infinite;
+}
+
+.animate-petal-drift {
+  animation: petalDrift 10.5s ease-in-out infinite;
+}
+
+.animate-skyburst {
+  animation: skyburstBloom 5.4s ease-out infinite;
+}
+
+.animate-flame-flicker {
+  animation: flickerFlame 2.2s ease-in-out infinite;
+}
+
+.animate-lantern-float {
+  animation: lanternFloat 9.5s ease-in-out infinite;
+}
+
+.animate-confetti-dance {
+  animation: confettiDance 8s ease-in-out infinite;
+}

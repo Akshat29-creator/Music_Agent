@@ -2,6 +2,7 @@ import { z } from "zod";
 import { matchesLane } from "@/lib/db/catalog-repo";
 import type { CatalogTrack } from "@/lib/catalog/seed-importer";
 import type { DemoTrack } from "@/lib/player/types";
+import { resolveMoodTheme } from "@/lib/themes/mood-themes";
 import { buildRuleCompliantPlan, extractCommandDirectives } from "./dj-rules";
 import { rankTracksByVibe } from "./embeddings";
 import {
@@ -388,12 +389,18 @@ export async function conductSetPlan(req: AgentRequest): Promise<ConductResult> 
     }
   }
 
+  const moodTheme = req.moodId ? resolveMoodTheme(req.moodId) : null;
+  const effectiveEnergyBand = req.energyBand ?? moodTheme?.energyBand;
   const effectiveCurve =
     req.peakNow || directives.moreEnergy
       ? [9, 9, 10, 10, 10, 9, 9, 8]
-      : directives.slowDownCount > 0 || req.energyBand === "chill"
+      : directives.slowDownCount > 0 || effectiveEnergyBand === "chill"
         ? [3, 4, 4, 5, 5, 6, 5, 4]
-        : req.energyCurve;
+        : effectiveEnergyBand === "bangers"
+          ? [9, 9, 10, 10, 10, 9, 9, 8]
+          : req.energyCurve.join(",") === "4,5,6,8,9,10,8,6" && moodTheme
+            ? [...moodTheme.defaultCurve]
+            : req.energyCurve;
 
   steps.push(
     "dj-rules -> enforcing Camelot ±1, BPM ±12%, max 2 same artist & energy curve"
@@ -408,7 +415,7 @@ export async function conductSetPlan(req: AgentRequest): Promise<ConductResult> 
     prompt: req.prompt,
     peakNow: req.peakNow,
     moodId: req.moodId ?? req.lane,
-    energyBand: req.energyBand,
+    energyBand: effectiveEnergyBand,
   });
 
   const plan = AgentPlanSchema.parse({

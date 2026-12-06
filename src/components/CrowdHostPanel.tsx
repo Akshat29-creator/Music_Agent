@@ -9,6 +9,7 @@ import type { CrowdRequest } from "@/lib/db/sets-repo";
 interface CrowdHostPanelProps {
   readonly setSlug: string;
   readonly lane: string;
+  readonly moodId?: string;
   readonly lanOrigin?: string | null;
   readonly onApproveRequest: (req: CrowdRequest) => void;
   readonly onOpenRecap: () => void;
@@ -18,6 +19,7 @@ interface CrowdHostPanelProps {
 export function CrowdHostPanel({
   setSlug,
   lane,
+  moodId,
   lanOrigin = null,
   onApproveRequest,
   onOpenRecap,
@@ -117,7 +119,9 @@ export function CrowdHostPanel({
         : isLocalHost && detectedLan
           ? detectedLan
           : window.location.origin;
-    const crowdUrl = `${resolvedBase}/crowd/${setSlug}`;
+    const crowdUrl = `${resolvedBase}/crowd/${setSlug}${
+      moodId ? `?mood=${encodeURIComponent(moodId)}` : ""
+    }`;
     setScanUrl(crowdUrl);
     void QRCode.toDataURL(crowdUrl, {
       margin: 1,
@@ -128,7 +132,7 @@ export function CrowdHostPanel({
     void pollRequests();
     const timer = setInterval(() => void pollRequests(), 2500);
     return () => clearInterval(timer);
-  }, [detectedLan, pollRequests, preferLan, publicOrigin, setSlug]);
+  }, [detectedLan, moodId, pollRequests, preferLan, publicOrigin, setSlug]);
 
   const sharePath = `/s/${setSlug}?lane=${encodeURIComponent(lane)}`;
   const pendingRequests = requests.filter((r) => r.status === "pending");
@@ -136,7 +140,11 @@ export function CrowdHostPanel({
   return (
     <section
       aria-label="Crowd Mode & Party Sharing"
-      className="mt-6 rounded-3xl border border-white/10 bg-[#0e0e16] p-6"
+      className="mt-6 rounded-3xl border border-white/10 p-6 transition-colors duration-500"
+      style={{
+        background: "var(--mood-panel, #0e0e16)",
+        borderColor: "var(--mood-border, rgba(255, 255, 255, 0.1))",
+      }}
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">

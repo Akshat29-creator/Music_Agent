@@ -21,6 +21,19 @@ test("Crowd Mode guest request -> host approve -> Party Screen TV mode -> Recap 
   await expect(
     page.getByRole("heading", { name: /Request a Song \(No Signup\)/i })
   ).toBeVisible();
+  await expect(page.getByTestId("ambient-mood-backdrop")).toBeVisible();
+
+  // Filter strictly to Hindi songs, then return to All Languages and Show All
+  await page.getByTestId("crowd-lang-hindi").click();
+  await expect(page.getByTestId("crowd-catalog-summary")).toContainText(
+    /Showing \d+ of \d+ matching songs/
+  );
+  const hindiSummary = await page.getByTestId("crowd-catalog-summary").textContent();
+  expect(hindiSummary).not.toContain("of 12 matching");
+
+  await page.getByTestId("crowd-lang-all").click();
+  await page.getByTestId("crowd-show-all-btn").click();
+  await expect(page.getByTestId("crowd-catalog-list").locator("li")).not.toHaveCount(100);
 
   await page.getByLabel("Your name").fill("Rohan");
   await page.getByLabel("Dedication message").fill("Rahul");

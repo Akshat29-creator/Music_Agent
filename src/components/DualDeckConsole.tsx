@@ -1462,6 +1462,7 @@ export function DualDeckConsole({
       <CrowdHostPanel
         setSlug={setSlug}
         lane={activeLane}
+        moodId={activeMood.id}
         lanOrigin={lanOrigin}
         onSyncCrowdCounts={(crowdFire) => {
           setFireCount((prev) => Math.max(prev, crowdFire));
