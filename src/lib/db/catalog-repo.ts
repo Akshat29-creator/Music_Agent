@@ -81,6 +81,52 @@ async function readHarvestedMtimeMs(): Promise<number> {
   }
 }
 
+function enrichTrackFromHarvested(
+  track: CatalogTrack,
+  harvestedByYt: ReadonlyMap<string, CatalogTrack>
+): CatalogTrack {
+  const match = harvestedByYt.get(track.ytId);
+  if (!match) return track;
+  return {
+    ...track,
+    viewCount: match.viewCount ?? track.viewCount,
+    likeCount: match.likeCount ?? track.likeCount,
+    commentCount: match.commentCount ?? track.commentCount,
+    qualityScore: Math.max(track.qualityScore ?? 90, match.qualityScore ?? 0),
+    moodReview: match.moodReview ?? track.moodReview,
+    hook:
+      track.hook.source === "fallback" && match.hook.source !== "fallback"
+        ? match.hook
+        : track.hook,
+    tags: Array.from(new Set([...track.tags, ...match.tags])),
+  };
+}
+
+function resolveTrackHookWithEmbedded(
+  track: CatalogTrack,
+  trackHooks: readonly HookRecord[]
+): CatalogTrack["hook"] {
+  if (trackHooks.length === 0 && track.hook.source !== "fallback") {
+    return resolveWinningHook(
+      [
+        {
+          id: `hook-embedded-${track.id}`,
+          trackId: track.id,
+          startSec: track.hook.startSec,
+          endSec: track.hook.endSec,
+          source: track.hook.source,
+          confidence: track.hook.confidence,
+          status: track.hook.status,
+          version: track.hook.version,
+          createdAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+      track.durationSec
+    );
+  }
+  return resolveWinningHook(trackHooks, track.durationSec);
+}
+
 async function readLocalStore(): Promise<LocalCatalogStore> {
   const harvestedMtimeMs = await readHarvestedMtimeMs();
   const harvested = await readHarvestedTracks();
@@ -108,24 +154,6 @@ async function readLocalStore(): Promise<LocalCatalogStore> {
   const harvestedByYt = new Map(harvested.map((h) => [h.ytId, h]));
   const combinedHooks = [...preservedHooks, ...seeded.hooks];
 
-    const enrichSeedTrack = (track: CatalogTrack): CatalogTrack => {
-    const match = harvestedByYt.get(track.ytId);
-    if (!match) return track;
-    return {
-      ...track,
-      viewCount: match.viewCount ?? track.viewCount,
-      likeCount: match.likeCount ?? track.likeCount,
-      commentCount: match.commentCount ?? track.commentCount,
-      qualityScore: Math.max(track.qualityScore ?? 90, match.qualityScore ?? 0),
-      moodReview: match.moodReview ?? track.moodReview,
-      hook:
-        track.hook.source === "fallback" && match.hook.source !== "fallback"
-          ? match.hook
-          : track.hook,
-      tags: Array.from(new Set([...track.tags, ...match.tags])),
-    };
-  };
-
   const seenIds = new Set<string>();
   const seenYt = new Set<string>();
   const combinedTracks: CatalogTrack[] = [];
@@ -134,7 +162,7 @@ async function readLocalStore(): Promise<LocalCatalogStore> {
     if (seenIds.has(t.id) || seenYt.has(t.ytId)) continue;
     seenIds.add(t.id);
     seenYt.add(t.ytId);
-    combinedTracks.push(enrichSeedTrack(t));
+    combinedTracks.push(enrichTrackFromHarvested(t, harvestedByYt));
   }
 
   const store: LocalCatalogStore = {
@@ -186,30 +214,9 @@ export async function queryCatalog(
   const store = await readLocalStore();
   const tracks = store.tracks.map((track) => {
     const trackHooks = store.hooks.filter((h) => h.trackId === track.id);
-    if (trackHooks.length === 0 && track.hook.source !== "fallback") {
-      return {
-        ...track,
-        hook: resolveWinningHook(
-          [
-            {
-              id: `hook-embedded-${track.id}`,
-              trackId: track.id,
-              startSec: track.hook.startSec,
-              endSec: track.hook.endSec,
-              source: track.hook.source,
-              confidence: track.hook.confidence,
-              status: track.hook.status,
-              version: track.hook.version,
-              createdAt: "2026-01-01T00:00:00.000Z",
-            },
-          ],
-          track.durationSec
-        ),
-      };
-    }
     return {
       ...track,
-      hook: resolveWinningHook(trackHooks, track.durationSec),
+      hook: resolveTrackHookWithEmbedded(track, trackHooks),
     };
   });
 
@@ -266,9 +273,13 @@ export async function importSeedCatalog(): Promise<{
 
   const mergedHooks = [...existingHooks, ...parsed.hooks];
   const harvested = await readHarvestedTracks();
-  const seenIds = new Set(parsed.tracks.map((t) => t.id));
-  const seenYt = new Set(parsed.tracks.map((t) => t.ytId));
-  const allTracks: CatalogTrack[] = [...parsed.tracks];
+  const harvestedByYt = new Map(harvested.map((h) => [h.ytId, h]));
+  const enrichedSeedTracks = parsed.tracks.map((t) =>
+    enrichTrackFromHarvested(t, harvestedByYt)
+  );
+  const seenIds = new Set(enrichedSeedTracks.map((t) => t.id));
+  const seenYt = new Set(enrichedSeedTracks.map((t) => t.ytId));
+  const allTracks: CatalogTrack[] = [...enrichedSeedTracks];
   for (const extra of [...EXTRA_PLAYLIST_TRACKS, ...harvested]) {
     if (seenIds.has(extra.id) || seenYt.has(extra.ytId)) continue;
     seenIds.add(extra.id);
@@ -279,7 +290,7 @@ export async function importSeedCatalog(): Promise<{
     const trackHooks = mergedHooks.filter((h) => h.trackId === track.id);
     return {
       ...track,
-      hook: resolveWinningHook(trackHooks, track.durationSec),
+      hook: resolveTrackHookWithEmbedded(track, trackHooks),
     };
   });
 

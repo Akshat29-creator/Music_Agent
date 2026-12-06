@@ -1,7 +1,7 @@
 import { readFileSync } from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { matchesLane, queryCatalog } from "@/lib/db/catalog-repo";
+import { importSeedCatalog, matchesLane, queryCatalog } from "@/lib/db/catalog-repo";
 import { parseIso8601Duration } from "@/lib/youtube/data-api";
 import { parseSeedCsv } from "./seed-importer";
 
@@ -41,9 +41,13 @@ describe("parseSeedCsv and lane matching", () => {
   });
 
   it("queries mood playlists with preserved harvested hooks and distinct headliners", async () => {
+    const imp = await importSeedCatalog();
+    expect(imp.importedCount).toBeGreaterThan(1000);
+
     const mehendi = await queryCatalog({ mood: "mehendi" });
     const baraat = await queryCatalog({ mood: "baraat" });
     const afterParty = await queryCatalog({ mood: "after-party" });
+    const sangeet = await queryCatalog({ mood: "sangeet" });
 
     expect(mehendi.length).toBeGreaterThan(0);
     expect(baraat.length).toBeGreaterThan(0);
@@ -56,6 +60,7 @@ describe("parseSeedCsv and lane matching", () => {
       ...mehendi.slice(0, 15),
       ...baraat.slice(0, 15),
       ...afterParty.slice(0, 15),
+      ...sangeet,
     ].some((t) => t.hook.source === "llm_guess");
     expect(anyCommentHooks).toBe(true);
   });
