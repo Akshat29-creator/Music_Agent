@@ -160,7 +160,7 @@ export function PlanMixStep({
                       color: active ? "#07070b" : "#f6f6fb",
                     }}
                   >
-                    <p className="font-display text-base font-extrabold uppercase">
+                    <p className="font-display text-sm font-extrabold uppercase leading-tight break-words">
                       {tr.label}
                     </p>
                     <p

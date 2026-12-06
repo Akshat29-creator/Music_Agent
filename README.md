@@ -17,26 +17,35 @@
 
 Selecting a wedding function or party mood re-themes the entire lighting rig, animated celebration decorations, foreground deck pulse rings, equalizer bars, and automatic Pro DJ transition curve.
 
-### 0. Animated Home Showcase (`/`) & Vibe Selection (`/plan`)
+### 0. Animated Showcase Hero (`/`) & Multi-Page Vibe Wizard (`/plan` → `/plan/languages` → `/plan/mix`)
 
-| Showstopper Home Showcase (`/`) | Step 1: Vibe & Stage Lighting Selector (`/plan`) |
+| Mehendi Home Showcase (`/`) | After-Party Laser Home Preview (`/`) |
 | :---: | :---: |
-| ![Home Showcase Page](docs/images/home-showcase.png) | ![Plan Vibe Selector](docs/images/plan-vibe.png) |
-| Interactive lighting preview switches mandap pillars, marigold canopies, Dhol drums, or club lasers live before launching `/plan` → `/plan/languages` → `/plan/mix`. | Overhead DMX trusses, moving spotlights, mirror disco balls, brass urlis, Charkhi sparklers, and real party scene imagery per vibe. |
+| ![Mehendi Home Showcase](docs/images/home-showcase.png) | ![After-Party Laser Home Showcase](docs/images/showcase-afterparty-home.png) |
+| Carved floral Mandap pillars with hanging bells, draped marigold garlands, and rotating Henna Mandalas update live as you preview vibes. | Tapping **AFTER-PARTY** switches the entire homepage live to overhead DMX laser trusses, pulsing subwoofer towers, and cyan/acid beams. |
 
-### 1. Shaadi Ceremony & Baraat Consoles
+| Step 1: Vibe & Stage Lighting Selector (`/plan`) | Step 2: Multilingual Library (`/plan/languages?mood=haldi`) | Step 3: Booth & Energy Configurator (`/plan/mix?mood=baraat`) |
+| :---: | :---: | :---: |
+| ![Plan Vibe Selector](docs/images/plan-vibe.png) | ![Haldi Languages Selector](docs/images/plan-languages-haldi.png) | ![Baraat Booth Mix Configurator](docs/images/plan-mix-baraat.png) |
+| Overhead DMX spotlights, mirror disco ball & real vibe scene thumbnails. | Brass Urli flower bowls, golden courtyard sunburst rays & all 8 language pickers. | Royal Chhatris, pulsing Dhol drums, spinning Charkhis, aerial fireworks & Auto-Cut settings. |
 
-| Mehendi — *Henna Mandala Lounge* | Baraat — *Dhol Procession Fireworks* |
+### 1. Celebration World Artworks & In-Console Previews
+
+| Mehendi Courtyard Scene | Baraat & Sangeet Night | Diwali & Garba Courtyard | 2AM Club Laser Booth |
+| :---: | :---: | :---: | :---: |
+| ![Mehendi Artwork](public/images/vibe-mehendi.jpg) | ![Baraat Artwork](public/images/vibe-baraat.jpg) | ![Diwali Garba Artwork](public/images/vibe-diwali-garba.jpg) | ![After-Party Artwork](public/images/vibe-afterparty.jpg) |
+
+| Mehendi — *Henna Mandala Lounge* (`/play`) | Baraat — *Dhol Procession Fireworks* (`/play`) |
 | :---: | :---: |
 | ![Mehendi Henna Lounge Console](docs/images/console-mehendi.png) | ![Baraat Fireworks Console](docs/images/console-baraat.png) |
-| Draped marigold & jasmine canopy, dual Jharokha filigree columns, counter-rotating Henna Mandalas, and a **24-bar vocal Pro-Blend** policy. | Royal crimson-gold garlands, staggered firework starburst bursts, rising sparkler fountains, Dhol shockwave rings, and crisp **drop-swap** cuts. |
+| Draped marigold & jasmine canopy, Mandap filigree columns, counter-rotating Henna Mandalas, and a **24-bar vocal Pro-Blend** policy. | Royal crimson-gold garlands, staggered firework starburst bursts, Charkhi sparklers, Dhol drums, and crisp **drop-swap** cuts. |
 
-### 2. Late-Night Club Mode & Creative 3-Step DJ Wizard
+### 2. Late-Night Club Console & Blend Strip
 
-| After-Party — *2AM Laser Underground* | Step-by-Step Multilingual DJ Wizard |
+| After-Party — *2AM Laser Underground* (`/play`) | Interactive 20s Equal-Power Blend Strip |
 | :---: | :---: |
 | ![After-Party Club Console](docs/images/console-afterparty.png) | ![Multilingual DJ Setup Wizard](docs/images/wizard-mehendi.png) |
-| Acid-lime & cyan laser matrix scanning over a club perspective grid with drop-aligned bass-swap transitions. | Choose **Occasion → Languages (Hindi, Punjabi, Marathi, Haryanvi, Bhojpuri, Tamil/Telugu, Garba, English) → Crowd Era & Flow** with a live 20s preview blend strip. |
+| Acid-lime & cyan DMX laser rig scanning over a perspective club grid with bass-swap drops. | Visual real-time crossfade simulation across Deck A & Deck B (`cos`/`sin` equal-power curves). |
 
 ### 3. Live QR Crowd Request Booth (`/crowd/[slug]`)
 
@@ -50,6 +59,18 @@ Guests scan the DJ's auto-generated Cloudflare HTTPS or local Wi-Fi QR code with
 ---
 
 ## Architecture & Core Systems
+
+### Multi-Page Journey & Live Lighting Theme Flow (`flowchart TD`)
+
+```mermaid
+flowchart TD
+  Home["/ Showcase Home (HomeShowcase)<br/>Live Vibe Light Preview · 4 Party Worlds · 20s Blend Demo"] -->|"START VIBE SELECTION"| Step1["/plan (PlanVibeStep)<br/>12 Moods · Hover DMX Trusses, Mandaps, Dhols & Lasers"]
+  Step1 -->|"?mood=mehendi / haldi / baraat..."| Step2["/plan/languages (PlanLanguagesStep)<br/>Hindi, Punjabi, Marathi, Haryanvi, Bhojpuri, South, Garba, English"]
+  Step2 -->|"?mood=...&langs=..."| Step3["/plan/mix (PlanMixStep)<br/>Era Filter · Energy Curve · resolveAutoCutPolicy()"]
+  Step3 -->|"BUILD & DROP SET"| Booth["/play (DualDeckConsole + HeroStage)<br/>16-Bar Reactive EQ · Dual Decks · Queue · Fix Hook"]
+  Booth <-->|"Live QR Link (?mood=...)"| Guest["/crowd/[slug] (CrowdGuestClient)<br/>Browse 1,184+ Tracks · All 8 Languages · Send Dedications"]
+  Booth <-->|"Realtime Sync"| TV["/party/[slug]<br/>Big-Screen Party Visualizer"]
+```
 
 ### System Architecture (`flowchart LR`)
 
