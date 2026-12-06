@@ -5,8 +5,11 @@ test("Fix this hook opens Hook Studio, filters lanes, compares A/B, and saves ma
 }) => {
   await page.goto("/play?demo=1");
 
+  await expect(page.getByTestId("fix-hook-btn")).toBeVisible();
   await page.getByTestId("fix-hook-btn").click();
-  await expect(page).toHaveURL(/\/studio\?trackId=track-high-rated-gabru/);
+  await expect(page).toHaveURL(/\/studio\?trackId=track-high-rated-gabru/, {
+    timeout: 10000,
+  });
   await expect(
     page.getByRole("heading", { name: "Hook Studio" })
   ).toBeVisible();

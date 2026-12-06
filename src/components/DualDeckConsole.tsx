@@ -749,7 +749,7 @@ export function DualDeckConsole({
       className="relative mx-auto max-w-6xl px-5 pb-28 py-8 sm:px-8 sm:pb-12"
     >
       <AmbientMoodBackdrop theme={activeMood} />
-
+      <div className="relative z-10">
       {/* Screen-reader track announcement region */}
       <div className="sr-only" aria-live="polite">
         Now playing {liveTrack.title} by {liveTrack.artist}
@@ -1614,6 +1614,7 @@ export function DualDeckConsole({
         >
           <FastForward className="h-4 w-4" />
         </button>
+      </div>
       </div>
     </main>
   );

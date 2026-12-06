@@ -185,7 +185,7 @@ export function CrowdGuestClient({
       className="relative mx-auto max-w-3xl px-4 py-7 sm:px-6"
     >
       <AmbientMoodBackdrop theme={activeMood} />
-
+      <div className="relative z-10">
       <header
         className="rounded-3xl border p-5 backdrop-blur-md transition-colors duration-500 sm:p-6"
         style={{
@@ -584,6 +584,7 @@ export function CrowdGuestClient({
           )}
         </ul>
       </section>
+      </div>
     </main>
   );
 }

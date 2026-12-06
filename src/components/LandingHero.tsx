@@ -146,7 +146,7 @@ export function LandingHero({ catalogStats }: LandingHeroProps) {
       className="relative min-h-[85vh] overflow-hidden"
     >
       <AmbientMoodBackdrop theme={activeTheme} />
-
+      <div className="relative z-10">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-7 sm:px-8">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-black/40 backdrop-blur">
@@ -617,6 +617,7 @@ export function LandingHero({ catalogStats }: LandingHeroProps) {
           )}
         </AnimatePresence>
       </main>
+      </div>
     </div>
   );
 }

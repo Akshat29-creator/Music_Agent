@@ -715,7 +715,7 @@ export function AmbientMoodBackdrop({ theme }: AmbientMoodBackdropProps) {
       aria-hidden="true"
       data-testid="ambient-mood-backdrop"
       data-visual-variant={theme.visualVariant}
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-colors duration-700"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden transition-colors duration-700"
       style={{
         background: `linear-gradient(160deg, ${theme.bgTop} 0%, ${theme.bgBottom} 72%, #050508 100%)`,
       }}
